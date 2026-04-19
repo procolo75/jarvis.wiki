@@ -1,0 +1,32 @@
+# Persistent Data
+
+All persistent data is stored in the Supervisor `/data/` folder, which survives restarts and add-on updates.
+
+| File | Content |
+|------|---------|
+| `/data/options.json` | Add-on configuration managed by HA (API keys, etc.) |
+| `/data/dradis_settings.json` | Runtime settings edited from the Web UI |
+| `/data/agents.json` | Custom sub-agent configuration (managed from Web UI) |
+| `/data/tasks.json` | Scheduled task configuration (managed from Web UI) |
+| `/data/google_calendar_token.json` | Google Calendar OAuth2 token (auto-refreshed) |
+
+---
+
+## Conversation History
+
+When **Conversation history** is enabled, the last N exchanges (configurable via **Conversation history depth**) are prepended to each request as context. This buffer is in-memory and resets on restart.
+
+To give DRADIS persistent knowledge about the user (name, preferences, language, etc.), add it directly to the **Agent instructions** field in the Web UI Settings tab.
+
+---
+
+## Agent Label
+
+Every DRADIS response includes an italic footer indicating which agent(s) processed the request:
+
+- `🤖 DRADIS` — standard reply
+- `🤖 DRADIS · Web Search` — reply involved the web search sub-agent
+- `🤖 DRADIS · Weather` — reply involved the weather sub-agent
+- `🤖 DRADIS · Google Calendar` — reply involved the Google Calendar sub-agent
+- Multiple labels are combined, e.g. `🤖 DRADIS · Web Search · Weather`
+- For scheduled tasks the task name is appended: `🤖 DRADIS · <task name>`
