@@ -17,6 +17,7 @@ DRADIS is a Home Assistant add-on that exposes a conversational AI agent control
 
 ## Quick links
 
+- [[Examples]]
 - [[Installation]]
 - [[Configuration]]
 - [[Web UI]]
