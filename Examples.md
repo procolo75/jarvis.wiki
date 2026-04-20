@@ -50,6 +50,45 @@ Every weekday morning DRADIS searches the web for the latest tech news and deliv
 
 ---
 
+## Morning email digest *(scheduled task)*
+
+Every weekday morning DRADIS checks unread emails and sends a summary to Telegram.
+
+| Field | Value |
+|-------|-------|
+| Cron | `0 8 * * 1-5` |
+| Instructions | `Check unread emails and send a brief summary of each (sender, subject, key points) to Telegram.` |
+
+*Requires: Gmail sub-agent enabled.*
+
+---
+
+## Evening inbox summary *(scheduled task)*
+
+At the end of each weekday DRADIS reports any new emails received during the day.
+
+| Field | Value |
+|-------|-------|
+| Cron | `0 18 * * 1-5` |
+| Instructions | `Fetch unread emails from today and send a summary to Telegram. If there are none, just say the inbox is clear.` |
+
+*Requires: Gmail sub-agent enabled.*
+
+---
+
+## Weekly email report *(scheduled task)*
+
+Every Monday morning DRADIS delivers a summary of the previous week's emails.
+
+| Field | Value |
+|-------|-------|
+| Cron | `0 9 * * 1` |
+| Instructions | `Search for emails received in the last 7 days. Summarise the most important ones by sender and topic, and send the report to Telegram.` |
+
+*Requires: Gmail sub-agent enabled.*
+
+---
+
 ## Combined: voice search + calendar
 *Requires: Voice + Web Search + Google Calendar*
 
