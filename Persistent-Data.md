@@ -9,6 +9,8 @@ All persistent data is stored in the Supervisor `/data/` folder, which survives 
 | `/data/agents.json` | Custom sub-agent configuration (managed from Web UI) |
 | `/data/tasks.json` | Scheduled task configuration (managed from Web UI) |
 | `/data/google_calendar_token.json` | Google Calendar OAuth2 token (auto-refreshed) |
+| `/data/google_gmail_token.json` | Gmail OAuth2 token (auto-refreshed) |
+| `/data/dradis_token_stats.json` | Cumulative token usage counters (input/output per agent, persisted across restarts) |
 
 ---
 
@@ -28,5 +30,6 @@ Every DRADIS response includes an italic footer indicating which agent(s) proces
 - `🤖 DRADIS · Web Search` — reply involved the web search sub-agent
 - `🤖 DRADIS · Weather` — reply involved the weather sub-agent
 - `🤖 DRADIS · Google Calendar` — reply involved the Google Calendar sub-agent
+- `🤖 DRADIS · Gmail` — reply involved the Gmail sub-agent
 - Multiple labels are combined, e.g. `🤖 DRADIS · Web Search · Weather`
 - For scheduled tasks the task name is appended: `🤖 DRADIS · <task name>`
