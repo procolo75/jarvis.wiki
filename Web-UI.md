@@ -2,7 +2,7 @@
 
 After startup, the add-on exposes a web panel accessible directly from the Home Assistant sidebar (via HA Ingress — no external port required).
 
-The UI uses a **vertical left sidebar** with four sections: **Settings**, **Agents**, **Tasks**, and **Other**.
+The UI uses a **vertical left sidebar** with three sections: **Settings**, **Agents**, and **Tasks**.
 
 ---
 
@@ -98,6 +98,30 @@ Three tools are available:
 | Model | — | Model for the sub-agent. |
 | Additional instructions | — | Optional extra instructions for the calendar sub-agent. |
 | Show metrics | `false` | Send a 📅 metrics message after each calendar operation. |
+
+---
+
+## Agents → Gmail
+
+Connect DRADIS to your Gmail account. **Requires `google_client_id` and `google_client_secret`** (same credential as Google Calendar). Send `/gmailauth` to the bot to authorise.
+
+Four tools are available:
+
+| Tool | Description |
+|------|-------------|
+| `get_emails` | Fetches the latest N emails from the inbox. |
+| `get_unread_emails` | Fetches unread emails only. |
+| `search_emails` | Searches emails using Gmail query syntax (e.g. `from:user@example.com subject:invoice`). |
+| `send_email` | Sends an email with the specified recipient, subject, and body. |
+
+| Field | Default | Description |
+|-------|---------|-------------|
+| Enabled | `false` | Activate Gmail access. |
+| Authentication status | — | Shows whether the OAuth2 token is present. |
+| LLM Provider | `openrouter` | Provider for the Gmail sub-agent. |
+| Model | — | Model for the sub-agent. |
+| Additional instructions | — | Optional extra instructions for the Gmail sub-agent. |
+| Show metrics | `false` | Send a 📧 metrics message after each Gmail operation. |
 
 ---
 
