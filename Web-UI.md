@@ -2,7 +2,7 @@
 
 After startup, the add-on exposes a web panel accessible directly from the Home Assistant sidebar (via HA Ingress — no external port required).
 
-The UI uses a **vertical left sidebar** with three sections: **Settings**, **Agents**, and **Tasks**.
+The UI uses a **vertical left sidebar** with four sections: **Settings**, **Agents**, **Tasks**, and **Other**.
 
 ---
 
@@ -156,3 +156,5 @@ Click `+` in the Tasks sidebar header to create a new task.
 | Instructions | What DRADIS should do at fire time — passed directly to the main agent. |
 
 Cron jobs reload immediately on save/delete — no add-on restart required.
+
+**Testing a task manually:** each task form includes a **▶ Test Task** button. Clicking it triggers an immediate one-off execution without altering the cron schedule. The result is delivered to Telegram exactly as a scheduled run would.

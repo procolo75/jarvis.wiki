@@ -4,6 +4,7 @@ DRADIS is a Home Assistant add-on that exposes a conversational AI agent control
 
 ## Features
 
+- **Branded icon**: custom DRADIS AI icon in the HA add-on dashboard and sidebar
 - **Multi-provider LLM**: OpenRouter, OpenAI, GitHub Models, Gemini, Groq
 - **Web Search** sub-agent powered by Tavily (optional)
 - **Weather** sub-agent powered by Open-Meteo (free, no API key)
