@@ -14,6 +14,8 @@ Lets you edit all non-sensitive DRADIS settings at runtime without restarting th
 |-------|---------|-------------|
 | Provider | `openrouter` | LLM provider: OpenRouter, OpenAI, GitHub Models, Gemini, or Groq. |
 | Model | *(see below)* | Model for the selected provider. Click 🔄 to fetch the available list, then ⚡ to speed-test all models in parallel and keep the top 5 sorted fastest first. |
+| Fallback Provider | *(blank)* | Provider to use when the primary model call fails. Leave blank to use the same provider as the primary. |
+| Fallback Model | *(blank)* | Model to retry with on API error. Leave blank to disable fallback. Click 🔄 to load models, ⚡ to speed-test. |
 | Agent instructions | `You are DRADIS, a versatile AI assistant.` | System prompt — defines the agent's role, behaviour, and any persistent facts about the user. |
 | Startup message | `✅ DRADIS online and ready.` | Telegram message sent when the add-on starts. |
 | Conversation history | `true` | Prepend the last N exchanges as context to each request. |
@@ -42,7 +44,9 @@ Configure the built-in Web Search sub-agent, powered by [Tavily](https://tavily.
 | Enabled | `false` | Activate web search delegation. Requires `tavily_api_key`. |
 | Test connection | — | Sends a test query to Tavily and reports the result inline. |
 | LLM Provider | `openrouter` | Provider for the synthesis LLM (independent from DRADIS). |
-| Model | — | Model used to synthesise search results. |
+| Model | — | Model used to synthesise search results. Click 🔄 to load, ⚡ to speed-test. |
+| Fallback Provider | *(blank)* | Provider to use if the primary model call fails. |
+| Fallback Model | *(blank)* | Model to retry with on API error. Leave blank to disable. Click 🔄 / ⚡. |
 | Additional instructions | — | Optional extra instructions for the synthesis agent. |
 | Show metrics | `false` | Send a 🔍 metrics message after each web search. |
 
@@ -57,7 +61,9 @@ Configure the built-in Weather sub-agent, powered by [Open-Meteo](https://open-m
 | Enabled | `false` | Activate weather lookup delegation. No API key required. |
 | Test connection | — | Pings Open-Meteo and reports current temperature in Rome. |
 | LLM Provider | `openrouter` | Provider for the synthesis LLM. |
-| Model | — | Model used to synthesise weather data. |
+| Model | — | Model used to synthesise weather data. Click 🔄 to load, ⚡ to speed-test. |
+| Fallback Provider | *(blank)* | Provider to use if the primary model call fails. |
+| Fallback Model | *(blank)* | Model to retry with on API error. Leave blank to disable. Click 🔄 / ⚡. |
 | Additional instructions | — | Optional extra instructions for the synthesis agent. |
 | Show metrics | `false` | Send a 🌤 metrics message after each weather lookup. |
 
@@ -95,7 +101,9 @@ Three tools are available:
 | Enabled | `false` | Activate calendar access. |
 | Authentication status | — | Shows whether the OAuth2 token is present. |
 | LLM Provider | `openrouter` | Provider for the calendar formatting sub-agent. |
-| Model | — | Model for the sub-agent. |
+| Model | — | Model for the sub-agent. Click 🔄 to load, ⚡ to speed-test. |
+| Fallback Provider | *(blank)* | Provider to use if the primary model call fails. |
+| Fallback Model | *(blank)* | Model to retry with on API error. Leave blank to disable. Click 🔄 / ⚡. |
 | Additional instructions | — | Optional extra instructions for the calendar sub-agent. |
 | Show metrics | `false` | Send a 📅 metrics message after each calendar operation. |
 
@@ -119,7 +127,9 @@ Four tools are available:
 | Enabled | `false` | Activate Gmail access. |
 | Authentication status | — | Shows whether the OAuth2 token is present. |
 | LLM Provider | `openrouter` | Provider for the Gmail sub-agent. |
-| Model | — | Model for the sub-agent. |
+| Model | — | Model for the sub-agent. Click 🔄 to load, ⚡ to speed-test. |
+| Fallback Provider | *(blank)* | Provider to use if the primary model call fails. |
+| Fallback Model | *(blank)* | Model to retry with on API error. Leave blank to disable. Click 🔄 / ⚡. |
 | Additional instructions | — | Optional extra instructions for the Gmail sub-agent. |
 | Show metrics | `false` | Send a 📧 metrics message after each Gmail operation. |
 
