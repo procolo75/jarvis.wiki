@@ -14,8 +14,8 @@ Only API keys and credentials go in the HA Configuration tab. All other settings
 | `gemini_api_key` | password | *(Optional)* Google Gemini API key |
 | `groq_api_key` | password | *(Optional)* Groq API key — required for the Voice sub-agent |
 | `tavily_api_key` | password | *(Optional)* Tavily API key — required for the Web Search sub-agent |
-| `google_client_id` | str | *(Optional)* Google OAuth2 client ID — required for Google Calendar |
-| `google_client_secret` | password | *(Optional)* Google OAuth2 client secret — required for Google Calendar |
+| `google_client_id` | str | *(Optional)* Google OAuth2 client ID — required for Google Calendar and/or Gmail |
+| `google_client_secret` | password | *(Optional)* Google OAuth2 client secret — required for Google Calendar and/or Gmail |
 
 Fill in at least one LLM provider key. The active provider is selected from the Web UI.
 
@@ -29,16 +29,21 @@ Fill in at least one LLM provider key. The active provider is selected from the 
 - **Gemini API key**: sign up at [aistudio.google.com](https://aistudio.google.com), click **Get API key**
 - **Groq API key**: sign up at [console.groq.com](https://console.groq.com), go to **API Keys**
 - **Tavily API key** *(optional)*: sign up at [tavily.com](https://tavily.com) — the free tier includes 1 000 searches/month
-- **Google Calendar credentials** *(optional)*: no Google username or password is stored — only a free OAuth2 credential is needed. Steps:
+- **Google OAuth2 credential** *(optional — required for Calendar and/or Gmail)*: no Google username or password is stored. **One credential covers both services.**
+
+  **Part 1 — One-time Google Cloud setup (do this once for both Calendar and Gmail):**
   1. Go to [console.cloud.google.com](https://console.cloud.google.com) and create or select a project
-  2. **APIs & Services → Library** → search *Google Calendar API* → **Enable**
+  2. **APIs & Services → Library** → search *Google Calendar API* → **Enable**. Then search *Gmail API* → **Enable**. *(Enable only the ones you need — both are free.)*
   3. **APIs & Services → OAuth consent screen** → choose **External** → fill in app name (e.g. *DRADIS*) and your email → save
   4. Still in consent screen → **Test users** → add your own Google account email → save
   5. **Credentials → Create credentials → OAuth client ID → Desktop app** → any name → **Create**
   6. Copy the **Client ID** and **Client Secret** from the dialog
   7. Paste them in the app Configuration tab (`google_client_id`, `google_client_secret`) and **restart the app**
-  8. Send `/gcalauth` to the Telegram bot → click the authorization link it replies with
-  9. Sign in with your Google account, grant access → **the browser redirects back to DRADIS automatically** ✅
-  10. The bot confirms the connection. Enable Google Calendar in the Web UI and save.
 
-  *If the automatic redirect doesn't work (HA on a different device from the browser), copy the full URL from the browser address bar and send it as `/gcalauth <url>`.*
+  **Part 2 — Authorize each service (run once per service):**
+  - **Calendar**: send `/gcalauth` to the Telegram bot → click the link → sign in → grant access → **browser redirects back to DRADIS automatically** ✅. Enable Google Calendar in the Web UI and save.
+  - **Gmail**: send `/gmailauth` to the Telegram bot → click the link → sign in → grant access → **browser redirects back to DRADIS automatically** ✅. Enable Gmail in the Web UI and save.
+
+  *Gmail and Calendar use separate token files — even if Calendar is already connected, run `/gmailauth` separately.*
+
+  *If the automatic redirect doesn't work (HA on a different device), copy the full URL from the browser address bar and send it as `/gcalauth <url>` or `/gmailauth <url>`.*
