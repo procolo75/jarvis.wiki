@@ -1,6 +1,7 @@
 ## DRADIS Agentic AI for Home Assistant
 
 - [[Home]]
+- [[Architecture]]
 - [[Examples]]
 - [[Installation]]
 - [[Configuration]]
