@@ -1,10 +1,10 @@
 # Persistent Data
 
-All persistent data is stored in the Supervisor `/data/` folder, which survives restarts and add-on updates.
+All persistent data is stored in the Supervisor `/data/` folder, which survives restarts and app updates.
 
 | File | Content |
 |------|---------|
-| `/data/options.json` | Add-on configuration managed by HA (API keys, etc.) |
+| `/data/options.json` | App configuration managed by HA (API keys, etc.) |
 | `/data/dradis_settings.json` | Runtime settings edited from the Web UI |
 | `/data/agents.json` | Custom sub-agent configuration (managed from Web UI) |
 | `/data/tasks.json` | Scheduled task configuration (managed from Web UI) |

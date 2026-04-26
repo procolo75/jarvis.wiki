@@ -11,8 +11,8 @@
 
 ## Steps
 
-1. In Home Assistant go to **Settings → Add-ons → Add-on Store → ⋮ → Repositories**
+1. In Home Assistant go to **Settings → Apps → Install App → ⋮ → Repositories**
 2. Add the repository URL: `https://github.com/procolo75/dradis`
 3. Find **DRADIS Agentic AI for Home Assistant** in the store and click **Install**
 4. Fill in the **Configuration** tab with your credentials
-5. Start the add-on
+5. Start the app

@@ -1,6 +1,6 @@
 # Web UI
 
-After startup, the add-on exposes a web panel accessible directly from the Home Assistant sidebar (via HA Ingress — no external port required).
+After startup, the app exposes a web panel accessible directly from the Home Assistant sidebar (via HA Ingress — no external port required).
 
 The UI uses a **vertical left sidebar** with four sections: **Settings**, **Agents**, **Tasks**, and **Other**.
 
@@ -8,7 +8,7 @@ The UI uses a **vertical left sidebar** with four sections: **Settings**, **Agen
 
 ## Settings → DRADIS
 
-Lets you edit all non-sensitive DRADIS settings at runtime without restarting the add-on. Changes are saved to `/data/dradis_settings.json` and take effect immediately on the next message.
+Lets you edit all non-sensitive DRADIS settings at runtime without restarting the app. Changes are saved to `/data/dradis_settings.json` and take effect immediately on the next message.
 
 | Field | Default | Description |
 |-------|---------|-------------|
@@ -17,7 +17,7 @@ Lets you edit all non-sensitive DRADIS settings at runtime without restarting th
 | Fallback Provider | *(blank)* | Provider to use when the primary model call fails. Leave blank to use the same provider as the primary. |
 | Fallback Model | *(blank)* | Model to retry with on API error. Leave blank to disable fallback. Click 🔄 to load models, ⚡ to speed-test. |
 | Agent instructions | `You are DRADIS, a versatile AI assistant.` | System prompt — defines the agent's role, behaviour, and any persistent facts about the user. |
-| Startup message | `✅ DRADIS online and ready.` | Telegram message sent when the add-on starts. |
+| Startup message | `✅ DRADIS online and ready.` | Telegram message sent when the app starts. |
 | Conversation history | `true` | Prepend the last N exchanges as context to each request. |
 | Show metrics | `false` | Send token usage and response time after each reply. |
 | Conversation history depth | `2` | Number of past exchanges kept in context (resets on restart). |
@@ -155,6 +155,6 @@ Click `+` in the Tasks sidebar header to create a new task.
 | Cron expression | Raw 5-part cron field. Editing directly sets the preset to "Custom…" and shows a live description below. |
 | Instructions | What DRADIS should do at fire time — passed directly to the main agent. |
 
-Cron jobs reload immediately on save/delete — no add-on restart required.
+Cron jobs reload immediately on save/delete — no app restart required.
 
 **Testing a task manually:** each task form includes a **▶ Test Task** button. Clicking it triggers an immediate one-off execution without altering the cron schedule. The result is delivered to Telegram exactly as a scheduled run would.

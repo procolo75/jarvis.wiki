@@ -1,10 +1,10 @@
 # DRADIS Agentic AI for Home Assistant
 
-DRADIS is a Home Assistant add-on that exposes a conversational AI agent controllable via Telegram. The agent is fully configurable from the built-in Web UI and the HA Configuration tab — no code changes required.
+DRADIS is a Home Assistant app that exposes a conversational AI agent controllable via Telegram. The agent is fully configurable from the built-in Web UI and the HA Configuration tab — no code changes required.
 
 ## Features
 
-- **Branded icon**: custom DRADIS AI icon in the HA add-on dashboard and sidebar
+- **Branded icon**: custom DRADIS AI icon in the HA app dashboard and sidebar
 - **Multi-provider LLM**: OpenRouter, OpenAI, GitHub Models, Gemini, Groq
 - **Web Search** sub-agent powered by Tavily (optional)
 - **Weather** sub-agent powered by Open-Meteo (free, no API key)

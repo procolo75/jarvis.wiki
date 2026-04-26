@@ -36,7 +36,7 @@ Fill in at least one LLM provider key. The active provider is selected from the 
   4. Still in consent screen → **Test users** → add your own Google account email → save
   5. **Credentials → Create credentials → OAuth client ID → Desktop app** → any name → **Create**
   6. Copy the **Client ID** and **Client Secret** from the dialog
-  7. Paste them in the add-on Configuration tab (`google_client_id`, `google_client_secret`) and **restart the add-on**
+  7. Paste them in the app Configuration tab (`google_client_id`, `google_client_secret`) and **restart the app**
   8. Send `/gcalauth` to the Telegram bot → click the authorization link it replies with
   9. Sign in with your Google account, grant access → **the browser redirects back to DRADIS automatically** ✅
   10. The bot confirms the connection. Enable Google Calendar in the Web UI and save.
