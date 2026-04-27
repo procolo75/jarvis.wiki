@@ -35,7 +35,7 @@ Fill in at least one LLM provider key. The active provider is selected from the 
   1. Go to [console.cloud.google.com](https://console.cloud.google.com) and create or select a project
   2. **APIs & Services → Library** → search *Google Calendar API* → **Enable**. Then search *Gmail API* → **Enable**. *(Enable only the ones you need — both are free.)*
   3. **APIs & Services → OAuth consent screen** → choose **External** → fill in app name (e.g. *DRADIS*) and your email → save
-  4. Still in consent screen → **Test users** → add your own Google account email → save
+  4. Still in consent screen → scroll to **Publishing status** → click **Publish App** → confirm. This switches the app from *Testing* to *Production* and prevents refresh tokens from expiring after 7 days. **No Google review is required** for personal use — the app stays unverified but works fine for a single account.
   5. **Credentials → Create credentials → OAuth client ID → Desktop app** → any name → **Create**
   6. Copy the **Client ID** and **Client Secret** from the dialog
   7. Paste them in the app Configuration tab (`google_client_id`, `google_client_secret`) and **restart the app**
