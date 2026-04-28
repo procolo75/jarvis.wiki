@@ -13,7 +13,7 @@ DRADIS transcribes the audio via Groq Whisper, interprets the request, creates t
 ## Weather query
 > *"What's the weather in Milan tomorrow?"*
 
-DRADIS calls the Weather sub-agent (Open-Meteo, no API key needed) and replies with current conditions and a 3-day forecast including temperature, rain probability, wind, and UV index.
+DRADIS calls the Weather sub-agent (Open-Meteo, no API key needed) and replies with current conditions and a multi-day forecast including temperature, rain probability, wind, and UV index.
 
 ---
 
@@ -21,6 +21,21 @@ DRADIS calls the Weather sub-agent (Open-Meteo, no API key needed) and replies w
 > *"What are the latest Home Assistant announcements?"*
 
 DRADIS routes the request to the Web Search sub-agent (Tavily), retrieves up to 5 results, and sends a concise summarised answer.
+
+---
+
+## Daily thunderstorm risk digest *(monitor)*
+
+Every morning DRADIS fetches atmospheric instability data for the next 2 days and sends a convective risk summary divided by time band — with no LLM call, no token cost, and deterministic output.
+
+| Field | Value |
+|-------|-------|
+| Monitor type | ⛈️ Thunderstorm risk (Open-Meteo) |
+| Location | your city (e.g. *Bacoli*) |
+| Forecast days | 2 |
+| Cron | `0 7 * * *` |
+
+The Telegram message shows one line per time band (NIGHT / MORNING / AFTERNOON / EVENING) with CAPE, Lifted Index, CIN, wind gusts, precipitation probability, and a risk level (🟢 LOW · 🟡 MODERATE · 🟠 HIGH · 🔴 SEVERE).
 
 ---
 
@@ -89,9 +104,13 @@ Every Monday morning DRADIS delivers a summary of the previous week's emails.
 
 ---
 
-## Combined: voice search + calendar
-*Requires: Voice + Web Search + Google Calendar*
+## Email-to-calendar sync *(scheduled task)*
 
-> 🎙️ *"Search for a good Japanese restaurant in Milan and add dinner there on Saturday at 8pm"*
+Every 12 hours DRADIS scans recent emails for deadlines or appointments and creates the corresponding Google Calendar events.
 
-DRADIS searches the web for the restaurant, picks a result, and creates the calendar event — all in one message.
+| Field | Value |
+|-------|-------|
+| Cron | `0 */12 * * *` |
+| Instructions | `Read all emails received in the last 12 hours, including those with no subject. Ignore any automated notifications sent by Google Calendar itself. For each email that mentions a deadline, meeting, appointment, or event with a specific date and time, create the corresponding event in Google Calendar. Do not send any summary to Telegram — just create the events silently.` |
+
+*Requires: Gmail sub-agent and Google Calendar sub-agent both enabled.*

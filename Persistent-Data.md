@@ -8,6 +8,7 @@ All persistent data is stored in the Supervisor `/data/` folder, which survives 
 | `/data/dradis_settings.json` | Runtime settings edited from the Web UI |
 | `/data/agents.json` | Custom sub-agent configuration (managed from Web UI) |
 | `/data/tasks.json` | Scheduled task configuration (managed from Web UI) |
+| `/data/monitors.json` | Monitor configuration (managed from Web UI) |
 | `/data/google_calendar_token.json` | Google Calendar OAuth2 token (auto-refreshed) |
 | `/data/google_gmail_token.json` | Gmail OAuth2 token (auto-refreshed) |
 | `/data/dradis_token_stats.json` | Cumulative token usage counters (input/output per agent, persisted across restarts) |
