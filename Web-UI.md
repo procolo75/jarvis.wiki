@@ -153,6 +153,35 @@ Four tools are available:
 
 ---
 
+## Agents → Google Tasks
+
+Connect DRADIS to your Google Tasks. When enabled, the agent manages your to-do lists via natural language in Telegram. **Requires `google_client_id` and `google_client_secret`** in the Configuration tab (same credential as Calendar and Gmail).
+
+Five tools are available:
+
+| Tool | Description |
+|------|-------------|
+| `list_tasks` | Fetches all open tasks in the specified list (default: `@default`). Returns each task with its ID in brackets. |
+| `create_task` | Creates a new task with a title, optional notes, and an optional due date (YYYY-MM-DD). |
+| `complete_task` | Marks a task as completed by ID. DRADIS calls `list_tasks` first to retrieve the ID. |
+| `delete_task` | Permanently deletes a task by ID. DRADIS calls `list_tasks` first to retrieve the ID. |
+| `update_task` | Renames a task or updates its notes by ID. DRADIS calls `list_tasks` first to retrieve the ID. |
+
+| Field | Default | Description |
+|-------|---------|-------------|
+| Enabled | `false` | Activate Google Tasks access. The toggle is disabled when credentials are not configured. |
+| Authentication status | — | Shows whether the OAuth2 token is present. If not authenticated, send `/gtasksauth` to the bot and follow the steps. |
+| LLM Provider | `openrouter` | Provider for the tasks sub-agent (independent from DRADIS). |
+| Model | — | Model for the sub-agent. Click 🔄 to load, ⚡ to speed-test. |
+| Fallback Provider | *(blank)* | Provider to use if the primary model call fails. |
+| Fallback Model | *(blank)* | Model to retry with on API error. Leave blank to disable fallback. |
+| Additional instructions | — | Optional extra instructions appended to the Google Tasks sub-agent's system prompt. |
+| Show metrics | `false` | Send a separate 📝 metrics message after each Tasks operation (tokens, latency, model). |
+
+Use `/todo` as a shortcut to list all open tasks without going through the full DRADIS team routing.
+
+---
+
 ## Monitors
 
 Create LLM-free scheduled monitors that fetch data from external APIs and compute results entirely in Python. Monitors run on a cron schedule and deliver results to your Telegram chat. No model is invoked — output is deterministic and costs no tokens. Monitors are stored in `/data/monitors.json`.
