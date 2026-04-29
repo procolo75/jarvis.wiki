@@ -22,6 +22,7 @@ All API call failures send a Telegram notification:
 - **Primary model failure**: if the primary model returns an error or empty response, a warning is sent before the fallback retry (or the error is surfaced directly if no fallback is configured).
 - **Fallback model failure**: a separate ❌ notification is sent if the fallback also fails.
 - **Scheduled task failures**: the same logic applies during cron-scheduled task execution.
+- **Monitor failures**: `run_scheduled_monitor` catches all runner exceptions and sends a `❌ Monitor failed: ExceptionClass` Telegram notification; a full Python traceback is also printed to HA logs.
 
 ## Tool call limit (v2.4.0)
 
@@ -43,4 +44,6 @@ Each sub-agent is created with a `tool_call_limit` to prevent runaway tool-use l
 | `agents/weather.py` | Weather member agent — `fetch_weather()` + `create_weather_agent()` |
 | `agents/gmail.py` | Gmail member agent — `create_gmail_agent()` + OAuth token management |
 | `agents/gcal.py` | Google Calendar member agent — `create_gcal_agent()` + OAuth token management |
-| `monitors/thunderstorm.py` | Thunderstorm risk monitor — LLM-free, fetches Open-Meteo instability data, computes risk score in Python |
+| `agents/gtasks.py` | Google Tasks member agent — `create_gtasks_agent()` + OAuth token management |
+| `agents/thunderstorm_monitor.py` | Thunderstorm risk monitor — LLM-free, fetches Open-Meteo instability data, computes risk score in Python |
+| `agents/rain_monitor.py` | Rain alert monitor — LLM-free, fetches 15-min precipitation data from Open-Meteo, silent when no rain |

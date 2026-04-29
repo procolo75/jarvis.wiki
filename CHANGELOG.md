@@ -1,4 +1,15 @@
 
+## [2.10.3] - 2026-04-29
+
+- **Fix — monitor/task CRON crash (root cause)**: APScheduler's `AsyncIOExecutor` can resolve to a wrong event loop on Python 3.11, causing async CRON jobs to fail silently while manual triggers (which use `asyncio.create_task`) work fine. Fixed with sync wrappers `_cron_monitor` / `_cron_task` that call `asyncio.run_coroutine_threadsafe(coro, _main_loop)` using the exact loop captured at startup via `asyncio.get_running_loop()`.
+- **Fix — CRON error log blank**: exception log now shows `ExceptionClass: message` (type always visible even when `str(e)` is empty) plus a full Python traceback in HA logs.
+- **Fix — monitor HTTP timeout**: httpx timeout raised from 10 s to 30 s in both monitor runners.
+
+## [2.10.0] - 2026-04-29
+
+- **Feature — Rain alert monitor**: new `rain` monitor type that fetches 15-minute precipitation data from Open-Meteo for a configurable location and time window. Silent when no rain is expected; sends a slot-by-slot Telegram report when rain is forecast. No LLM, no token cost.
+- **Web UI — Rain alert monitor type**: the monitor type dropdown shows "🌧️ Rain alert"; selecting it shows "Hours ahead" and hides "Forecast days", and vice versa.
+
 ## [2.9.3] - 2026-04-29
 
 - **Fix — `/todo` crash with null optional parameters**: optional `str` parameters in all 5 Google Tasks tool functions changed to `str | None` so Agno's schema validator accepts `null` from the LLM without raising a validation error.
