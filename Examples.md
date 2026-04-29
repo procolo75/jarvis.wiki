@@ -39,6 +39,21 @@ The Telegram message shows one line per time band (NIGHT / MORNING / AFTERNOON /
 
 ---
 
+## Hourly rain alert *(monitor)*
+
+Check every hour whether rain is expected in the next 2 hours. No notification is sent when skies are clear — only when precipitation is actually forecast.
+
+| Field | Value |
+|-------|-------|
+| Monitor type | 🌧️ Rain alert (Open-Meteo) |
+| Location | your city (e.g. *Bacoli*) |
+| Hours ahead | 2 |
+| Cron | `0 * * * *` |
+
+The Telegram message lists each 15-minute slot with the expected precipitation in mm (🔵 rainy / ⚪ dry) and the total at the end.
+
+---
+
 ## Daily appointments digest *(scheduled task)*
 
 Every morning DRADIS sends a Telegram message with your Google Calendar events for the day.

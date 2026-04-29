@@ -192,10 +192,11 @@ Click `+` in the Monitors sidebar header to create a new monitor. Each monitor h
 |-------|-------------|
 | Name | Display name shown in the sidebar. |
 | Enabled | Toggle — a green dot in the sidebar shows the monitor is active. |
-| Monitor type | Type of data source. Currently: **⛈️ Thunderstorm risk (Open-Meteo)**. |
+| Monitor type | Type of data source: **⛈️ Thunderstorm risk** or **🌧️ Rain alert** (both Open-Meteo, no API key required). |
 | Response language | Language of the Telegram report: 🇮🇹 **Italiano** (default) or 🇬🇧 **English**. |
 | Location | City name or geographic description (e.g. *Bacoli*, *Naples*, *Rome*). Resolved to coordinates via Open-Meteo geocoding. A live hint shows the resolved name and coordinates as you type. |
-| Forecast days | Number of days to fetch (1–7, default 2). |
+| Forecast days | *(Thunderstorm only)* Number of days to fetch (1–7, default 2). |
+| Hours ahead | *(Rain alert only)* How many hours ahead to check for rain (1–24, default 2). |
 | Schedule preset | Dropdown of common schedules. |
 | Cron expression | Raw 5-part cron with live validation and next-fire preview. |
 
@@ -225,6 +226,23 @@ Fetches atmospheric instability data from [Open-Meteo](https://open-meteo.com) (
 | 7.5 – 10.0 | 🔴 SEVERE |
 
 The Telegram message shows one line per time band (NIGHT 00–06, MORNING 06–12, AFTERNOON 12–18, EVENING 18–24) with the raw parameter values and the computed risk label, plus a daily maximum at the end of each day.
+
+### Rain alert monitor
+
+Fetches 15-minute precipitation data from [Open-Meteo](https://open-meteo.com) (free, no API key required) for the next 24 hours and checks whether rain is forecast within the configured time window. **If no precipitation is expected, no Telegram message is sent** — the monitor is completely silent when conditions are clear.
+
+When rain is detected, the Telegram message lists every 15-minute slot in the window:
+
+- 🔵 slots with precipitation > 0 mm (amount shown in mm)
+- ⚪ dry slots (shown for context)
+- 💧 total precipitation for the window at the end
+
+| Field | Description |
+|---|---|
+| Location | City name resolved via Open-Meteo geocoding. |
+| Hours ahead | How far ahead to look for rain (1–24, default 2). |
+| Language | 🇮🇹 Italiano / 🇬🇧 English. |
+| Cron | How often to check (e.g. `0 * * * *` = every hour). |
 
 **Testing a monitor manually:** each monitor form includes a **▶ Test Monitor** button that triggers an immediate execution. The result is delivered to Telegram within seconds.
 
