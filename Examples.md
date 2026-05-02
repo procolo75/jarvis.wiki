@@ -24,6 +24,13 @@ DRADIS routes the request to the Web Search sub-agent (Tavily), retrieves up to 
 
 ---
 
+## Read a specific URL
+> *"Summarise this article: https://www.example.com/article"*
+
+DRADIS routes the request to the Web Search sub-agent, which calls `read_url` via Jina Reader. The page content is fetched, truncated to 8 000 characters, and synthesised into a concise summary. No API key required.
+
+---
+
 ## Daily thunderstorm risk digest *(monitor)*
 
 Every morning DRADIS fetches atmospheric instability data for the next 2 days and sends a convective risk summary divided by time band — with no LLM call, no token cost, and deterministic output.

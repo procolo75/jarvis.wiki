@@ -6,7 +6,7 @@ DRADIS is a Home Assistant app that exposes a conversational AI agent controllab
 
 - **Branded icon**: custom DRADIS AI icon in the HA app dashboard and sidebar
 - **Multi-provider LLM**: OpenRouter, OpenAI, GitHub Models, Gemini, Groq
-- **Web Search** sub-agent powered by Tavily (optional)
+- **Web Search** sub-agent: query search via Tavily + URL content fetch via Jina Reader (both optional/free)
 - **Weather** sub-agent powered by Open-Meteo (free, no API key)
 - **Voice** transcription via Groq Whisper (optional)
 - **Google Calendar** — read, create, and delete events via OAuth2 (optional)
