@@ -35,29 +35,34 @@ Lets you edit all non-sensitive DRADIS settings at runtime without restarting th
 
 ---
 
-## Agents → Web Search & Web Reader
+## Agents → Web Search
 
-The `ws_enabled` toggle activates two dedicated sub-agents that work together:
+Configure the built-in Web Search sub-agent. A green dot in the sidebar indicates the agent is active.
 
-| Agent | Purpose | Backend |
-|-------|---------|---------|
-| **web_search** | Answers questions by searching the web | [Tavily](https://tavily.com) — requires `tavily_api_key` |
-| **web_reader** | Fetches and summarises a specific URL | [Jina Reader](https://jina.ai/reader/) — free, no API key required |
-
-DRADIS automatically routes requests: if the message contains an `http://` or `https://` URL, the team leader delegates to **web_reader**; otherwise it delegates to **web_search**. No prompt engineering required.
-
-`search_web` returns up to 5 results with title and full page content. `read_url` fetches the page at the given URL as plain text (max 8 000 characters). Each agent has its own synthesis LLM that formats the output into a concise answer.
+When enabled, DRADIS delegates web queries to `web_search`, which calls [Tavily](https://tavily.com) and synthesises up to 5 results into a clear answer. Requires `tavily_api_key` in the Configuration tab.
 
 | Field | Default | Description |
 |-------|---------|-------------|
-| Enabled | `false` | Activate both web_search and web_reader. `tavily_api_key` is required only for query-based search; URL reading works without any key. |
+| Enabled | `false` | Activate web search delegation. Requires `tavily_api_key`. |
 | Test connection | — | Sends a test query to Tavily and reports the result inline. |
-| LLM Provider | `openrouter` | Provider for the synthesis LLM (shared between web_search and web_reader). |
-| Model | — | Model used to synthesise results. Click 🔄 to load, ⚡ to speed-test. |
+| LLM Provider | `openrouter` | Provider for the synthesis LLM (independent from DRADIS). |
+| Model | — | Model used to synthesise search results. Click 🔄 to load, ⚡ to speed-test. |
 | Fallback Provider | *(blank)* | Provider to use if the primary model call fails. |
 | Fallback Model | *(blank)* | Model to retry with on API error. Leave blank to disable fallback. |
-| Additional instructions | — | Optional extra instructions appended to both agents' system prompts. |
-| Show metrics | `false` | Send a separate metrics message after each web_search (🔍) or web_reader (🌐) call. |
+| Additional instructions | — | Optional extra instructions appended to the agent's system prompt. |
+| Show metrics | `false` | Send a separate 🔍 metrics message after each web search (tokens, latency, model). |
+
+---
+
+## Tools → URL Fetch
+
+Enable the `read_url` tool to let DRADIS fetch the content of any URL you provide. Found in the **Tools** section of the sidebar.
+
+When enabled, DRADIS calls `read_url` directly — no extra sub-agent, no extra LLM call. The page content (max 8 000 characters) is fetched via [Jina Reader](https://jina.ai/reader/) (free, no API key required) and passed to DRADIS, which analyses it with its own model.
+
+| Field | Default | Description |
+|-------|---------|-------------|
+| Enabled | `false` | Activate the URL Fetch tool. No API key required. |
 
 ---
 
@@ -92,11 +97,11 @@ When enabled, DRADIS automatically calls `get_weather` when the user asks about 
 
 DRADIS injects explicit routing rules into the team leader system prompt:
 
-- **URL detected** (message contains `http://` or `https://`) → delegated exclusively to **web_reader**
-- **Question / query** (no URL) → delegated exclusively to **web_search**
+- **URL detected** (message contains `http://` or `https://`) → DRADIS calls `read_url` directly (if enabled)
+- **Question / query** (no URL) → delegated to **web_search** (if enabled)
 - **Weather / meteorological topic** → delegated exclusively to **Weather** (never to web_search)
 
-These rules are injected automatically based on which members are active — no configuration required.
+These rules are injected automatically based on which members and tools are active — no configuration required.
 
 ---
 
