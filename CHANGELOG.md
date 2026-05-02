@@ -1,4 +1,9 @@
 
+## [2.10.4] - 2026-05-02
+
+- **Fix — GCal token expired silent failure**: `_get_gcal_creds()` now sends a Telegram notification when the Google Calendar OAuth token is revoked or expired, matching the behaviour already present in Gmail and Google Tasks agents.
+- **Fix — handle_message no-fallback error not notified**: when the primary model fails and no fallback model is configured, `handle_message` now sends a Telegram error notification in addition to the in-chat reply, aligning with the scheduled task behaviour.
+
 ## [2.10.3] - 2026-04-29
 
 - **Fix — monitor/task CRON crash (root cause)**: APScheduler's `AsyncIOExecutor` can resolve to a wrong event loop on Python 3.11, causing async CRON jobs to fail silently while manual triggers (which use `asyncio.create_task`) work fine. Fixed with sync wrappers `_cron_monitor` / `_cron_task` that call `asyncio.run_coroutine_threadsafe(coro, _main_loop)` using the exact loop captured at startup via `asyncio.get_running_loop()`.
