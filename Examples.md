@@ -61,6 +61,26 @@ The Telegram message lists each 15-minute slot with the expected precipitation i
 
 ---
 
+## Aviation weather briefing — TAF *(scheduled task)*
+
+Every morning DRADIS fetches the Terminal Aerodrome Forecast (TAF) for your airport, summarises wind, visibility, ceiling, and significant weather, and delivers a concise briefing to Telegram before your flight day.
+
+| Field | Value |
+|-------|-------|
+| Cron | `0 6 * * *` |
+| Instructions | `Fetch the latest TAF for airport ICAO code LIRN (replace with your airport). Search the web for "TAF LIRN site:aviationweather.gov" or use https://aviationweather.gov/api/data/taf?ids=LIRN&format=json to get the raw forecast. Decode it and send a clear summary in plain language: validity period, wind (direction and speed), visibility, significant weather phenomena (rain, thunderstorms, fog), and cloud layers. Highlight any conditions below VFR minimums.` |
+
+*Requires: Web Search sub-agent enabled.*
+*Replace `LIRN` with the ICAO code of your airport (e.g. `EGLL` for London Heathrow, `KJFK` for New York JFK).*
+
+---
+
+## Duplicate a task or monitor
+
+Open any task or monitor in the Web UI and click **⎘ Copy**. DRADIS creates a new item named `Copy of <name>` with the same schedule and configuration, disabled by default. Rename it, adjust the cron or instructions, and enable it when ready.
+
+---
+
 ## Daily appointments digest *(scheduled task)*
 
 Every morning DRADIS sends a Telegram message with your Google Calendar events for the day.
