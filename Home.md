@@ -18,7 +18,7 @@ DRADIS is a Home Assistant app that exposes a conversational AI agent controllab
 - **Telegram error notifications** — all API failures are reported via Telegram
 - **Model speed-test** — ranks models by tok/s, keeps top 5
 - **Conversation history** with configurable depth
-- **Token counter** — `/tokens` shows cumulative input/output usage per agent; `/tokens_reset` resets
+- **Token counter** — `/tokens` shows token usage per agent broken down by model actually used (primary and fallback tracked separately), with Input / Output / Cache read / Cache write; `/tokens_reset` resets all counters
 - All settings managed at runtime from the Web UI — no restart required
 
 ## Quick links
