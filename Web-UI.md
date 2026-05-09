@@ -2,7 +2,7 @@
 
 After startup, the app exposes a web panel accessible directly from the Home Assistant sidebar (via HA Ingress — no external port required).
 
-The UI uses a **vertical left sidebar** with four sections: **Settings**, **Agents**, **Tasks**, and **Other**.
+The UI uses a **vertical left sidebar** with six collapsible sections: **Settings**, **Agents**, **Tools**, **Tasks**, **Scheduled Monitors**, and **Live Monitors**. All sections except Settings are collapsed by default — click any header to expand it.
 
 ---
 
@@ -200,7 +200,7 @@ Use `/todo` as a shortcut to list all open tasks without going through the full 
 
 ---
 
-## Monitors
+## Scheduled Monitors
 
 Create LLM-free scheduled monitors that fetch data from external APIs and compute results entirely in Python. Monitors run on a cron schedule and deliver results to your Telegram chat. No model is invoked — output is deterministic and costs no tokens. Monitors are stored in `/data/monitors.json`.
 
@@ -283,3 +283,40 @@ Click `+` in the Tasks sidebar header to create a new task. Each task has:
 When a task fires, the agent response is sent to your Telegram chat with a label identifying the task name. The active DRADIS model and all enabled sub-agents are used exactly as for regular messages. Cron jobs reload immediately on save/delete — no app restart required.
 
 **Testing a task manually:** each task form includes a **▶ Test Task** button. Clicking it triggers an immediate one-off execution of the task without altering the cron schedule. The result is delivered to Telegram exactly as a scheduled run would. This is useful for verifying instructions before enabling a task or debugging an existing one.
+
+---
+
+## Live Monitors
+
+Create persistent push-based monitors that stay connected to an external data source and react to events in real time — no cron schedule, no polling. Live monitors are stored in `/data/live_monitors.json`.
+
+Click `+` in the **Live Monitors** sidebar header to create a new live monitor. Each live monitor has:
+
+| Field | Description |
+|-------|-------------|
+| Name | Display name shown in the sidebar. |
+| Enabled | Toggle — a green dot in the sidebar shows the monitor is active. When enabled, DRADIS starts the listener at startup (or immediately on save). |
+| Type | Push integration type. Currently: **⚡ Lightning alert (Blitzortung MQTT)**. |
+| Location | City name — resolved to coordinates via Open-Meteo geocoding. A live hint shows the resolved name and exact lat/lon as you type. |
+| Alert language | Language of the Telegram alert: 🇮🇹 Italiano (default) or 🇬🇧 English. |
+| Radius (km) | Strikes within this distance from the configured location trigger an alert (1–500 km, default 100). |
+| Alert cooldown (minutes) | After an alert fires, the monitor is silenced for this many minutes before the next event can trigger a new alert (1–1440, default 30). |
+| Status badge | Shows 🟢 Running or 🔴 Stopped — fetched live from the backend. |
+
+There is no cron field, no **▶ Test** button, and no "run now" action — the monitor is always-on when enabled.
+
+### ⚡ Lightning alert (Blitzortung MQTT)
+
+Connects to the public [Blitzortung](https://www.blitzortung.org) MQTT broker (`blitzortung.ha.sed.pl:1883`) and subscribes to geohash-based topics covering the configured location and its 8 neighbouring cells. No API key, no account, no cost.
+
+On a strike within radius and outside the cooldown window, sends a Telegram alert:
+
+```
+⚡ Fulmine rilevato — Bacoli
+📍 Distanza: 23.4 km a SE (138°)
+🔕 Prossimo alert tra 30 min
+🕐 14:37
+```
+
+Reconnects automatically on disconnect.
+
