@@ -33,11 +33,11 @@ DRADIS calls `read_url` directly via Jina Reader. The page content is fetched (m
 
 ## Lightning alert *(live monitor — no cron, no LLM, no token cost)*
 
-DRADIS opens a persistent MQTT connection to the [Blitzortung](https://www.blitzortung.org) public network and listens for lightning strike data in real time. When a strike is detected within the configured radius, it fires an immediate Telegram alert — no polling, no cron, no LLM.
+DRADIS opens a persistent MQTT connection and listens for lightning strike data in real time. When a strike is detected within the configured radius, it fires an immediate Telegram alert — no polling, no cron, no LLM.
 
 | Field | Value |
 |-------|-------|
-| Type | ⚡ Lightning alert (Blitzortung MQTT) |
+| Type | ⚡ Lightning alert |
 | Location | Bacoli (auto-resolves to lat/lon) |
 | Radius | 50 km |
 | Cooldown | 30 min |

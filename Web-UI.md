@@ -296,7 +296,7 @@ Click `+` in the **Live Monitors** sidebar header to create a new live monitor. 
 |-------|-------------|
 | Name | Display name shown in the sidebar. |
 | Enabled | Toggle — a green dot in the sidebar shows the monitor is active. When enabled, DRADIS starts the listener at startup (or immediately on save). |
-| Type | Push integration type. Currently: **⚡ Lightning alert (Blitzortung MQTT)**. |
+| Type | Push integration type. Currently: **⚡ Lightning alert**. |
 | Location | City name — resolved to coordinates via Open-Meteo geocoding. A live hint shows the resolved name and exact lat/lon as you type. |
 | Alert language | Language of the Telegram alert: 🇮🇹 Italiano (default) or 🇬🇧 English. |
 | Radius (km) | Strikes within this distance from the configured location trigger an alert (1–500 km, default 100). |
@@ -305,9 +305,9 @@ Click `+` in the **Live Monitors** sidebar header to create a new live monitor. 
 
 There is no cron field, no **▶ Test** button, and no "run now" action — the monitor is always-on when enabled.
 
-### ⚡ Lightning alert (Blitzortung MQTT)
+### ⚡ Lightning alert
 
-Connects to the public [Blitzortung](https://www.blitzortung.org) MQTT broker (`blitzortung.ha.sed.pl:1883`) and subscribes to geohash-based topics covering the configured location and its 8 neighbouring cells. No API key, no account, no cost.
+Subscribes to geohash-based MQTT topics covering the configured location and its 8 neighbouring cells.
 
 On a strike within radius and outside the cooldown window, sends a Telegram alert:
 

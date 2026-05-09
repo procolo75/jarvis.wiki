@@ -47,4 +47,4 @@ Each sub-agent is created with a `tool_call_limit` to prevent runaway tool-use l
 | `agents/gtasks.py` | Google Tasks member agent — `create_gtasks_agent()` + OAuth token management |
 | `agents/thunderstorm_monitor.py` | Thunderstorm risk monitor — LLM-free, fetches Open-Meteo instability data, computes risk score in Python |
 | `agents/rain_monitor.py` | Rain alert monitor — LLM-free, fetches 15-min precipitation data from Open-Meteo, silent when no rain |\
-| `agents/lightning_live_monitor.py` | Lightning live monitor — LLM-free, persistent MQTT listener on Blitzortung; `LightningLiveMonitor` + `LiveMonitorManager` singleton |
+| `agents/lightning_live_monitor.py` | Lightning live monitor — LLM-free, persistent MQTT listener; `LightningLiveMonitor` + `LiveMonitorManager` singleton |
