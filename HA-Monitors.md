@@ -176,9 +176,9 @@ Additional fields shown in the form when this mode is selected:
 | **DRADIS Instructions** | What DRADIS should do when the state changes. Leave empty and DRADIS decides autonomously. See [Writing instructions](#writing-instructions). |
 | **Alert language** | Language of the generated Telegram message |
 
-The LLM can return `SKIP` (or an empty response) to suppress the alert. No message is sent in that case and the cooldown timer is **not** updated.
+If the LLM returns an empty response, no message is sent and the cooldown timer is **not** updated. Use the **State filter** field to prevent the LLM from being called at all for unwanted states.
 
-**When to use LLM mode:** when you want a natural-language message, conditional logic expressed in plain text, or when you want DRADIS to take an action (send an email, create a task, etc.) in response to the state change.
+**When to use LLM mode:** when you want a natural-language message or when you want DRADIS to take an action (send an email, create a task, etc.) in response to the state change.
 
 ---
 
@@ -204,36 +204,27 @@ Additional field shown in the form when this mode is selected:
 
 ## Writing instructions (LLM mode)
 
-Instructions are sent verbatim to DRADIS as part of the state-change prompt. DRADIS treats them as binding directives.
-
-**Always specify:**
-- which states should trigger an alert
-- which states should be silently ignored (tell DRADIS to reply `SKIP`)
+Instructions are sent verbatim to DRADIS as part of the state-change prompt. Use the **State filter** field to restrict which states reach the LLM at all — this is more reliable than telling the LLM to ignore certain states.
 
 **Examples:**
 
 ```
-Alert me only when state is "off". For all other states reply SKIP.
+The device turned off. Send a brief Telegram notification.
 ```
 
 ```
-Alert me when state becomes "on" or "off". For all other states reply SKIP.
+The switch changed state. Notify me with the new state and the time.
 ```
 
 ```
-Alert me only if state is "unavailable". For all other states reply SKIP.
+Temperature sensor updated. If the value exceeds 30, send an alert.
 ```
 
 ```
-Alert me when temperature exceeds 30. Otherwise reply SKIP.
+The device is now unavailable. Create a Google Tasks reminder to check it.
 ```
 
-```
-When state is "on", create a Google Tasks reminder to check the device.
-For all other states reply SKIP.
-```
-
-If the instructions field is **left empty**, DRADIS autonomously decides whether the state change is worth an alert — useful for exploratory monitoring but less predictable.
+If the instructions field is **left empty**, DRADIS autonomously decides what to do with the state change — useful for exploratory monitoring but less predictable.
 
 ---
 
@@ -245,6 +236,6 @@ If the instructions field is **left empty**, DRADIS autonomously decides whether
 | Test connection fails | Wrong host, port, or credentials | Check Mosquitto add-on logs; verify credentials |
 | Monitor shows as stopped | Broker unreachable or credentials rejected | Check MQTT settings; DRADIS retries automatically every 15 s |
 | Alert sent for every state change | Cooldown too short, or state filter not set | Increase **Cooldown (min)** or add a **State filter** |
-| No alert for expected state | State filter too restrictive, or LLM mode instructions contain `SKIP` for that state, or entity not in monitor list | Check state filter and instructions |
-| LLM mode — alert not sent | LLM returned `SKIP` or empty response | Review DRADIS Instructions; use Direct mode for unconditional alerts |
+| No alert for expected state | State filter too restrictive, or LLM returned empty response, or entity not in monitor list | Check state filter and instructions |
+| LLM mode — alert not sent | LLM returned an empty response | Review DRADIS Instructions; use Direct mode for unconditional alerts |
 | Direct mode — wrong format | Template variables mistyped | Use exactly `{entity}`, `{state}`, `{time}` |
