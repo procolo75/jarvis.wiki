@@ -1,4 +1,8 @@
 
+## [2.16.0] - 2026-05-12
+- **Removed — Token tracking & metrics**: completely removed all token counting infrastructure, Telegram commands `/tokens` and `/tokens_reset`, and all "Show metrics" toggles from the Web UI. Simplifies the codebase and eliminates unnecessary overhead.
+- **HA Monitors — MQTT integration**: updated prerequisites from `mqtt_statestream` to `mqtt_discoverystream_alt` (HACS). Full setup guide updated on the Wiki.
+
 ## [2.12.1] - 2026-05-02
 - **Fix — version bump**: increment to allow HA update detection after the in-place v2.12.0 refactor (read_url tool, Tools panel in Web UI).
 

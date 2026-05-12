@@ -8,18 +8,18 @@ HA Monitors let DRADIS watch any Home Assistant entity and send a Telegram alert
 Home Assistant entity
         │  state change
         ▼
-mqtt_statestream  ──publishes──▶  Mosquitto broker
-                                        │
-                              DRADIS subscribes (MQTT)
-                                        │
-                              cooldown check per entity
-                                        │
-                              LLM generates alert text
-                                        │
-                              Telegram message sent
+mqtt_discoverystream_alt  ──publishes──▶  Mosquitto broker
+                                                │
+                                      DRADIS subscribes (MQTT)
+                                                │
+                                      cooldown check per entity
+                                                │
+                                      LLM generates alert text
+                                                │
+                                      Telegram message sent
 ```
 
-DRADIS opens a persistent MQTT connection to the Mosquitto broker and subscribes to the `mqtt_statestream` topics of the selected entities. No HA Supervisor API is required — DRADIS only needs network access to the broker.
+DRADIS opens a persistent MQTT connection to the Mosquitto broker and subscribes to the MQTT topics of the selected entities. No HA Supervisor API is required — DRADIS only needs network access to the broker.
 
 ---
 
@@ -29,7 +29,7 @@ DRADIS opens a persistent MQTT connection to the Mosquitto broker and subscribes
 |-----------|------|
 | **Mosquitto broker** add-on | MQTT broker inside HA |
 | **MQTT integration** | Connects HA to Mosquitto |
-| **mqtt_statestream** | Publishes entity states to MQTT topics |
+| **mqtt_discoverystream_alt** (HACS) | Publishes entity states to MQTT topics |
 
 ---
 
@@ -64,38 +64,50 @@ logins:
 
 ---
 
-## Step 3 — Configure mqtt_statestream
+## Step 3 — Install mqtt_discoverystream_alt from HACS
 
-`mqtt_statestream` publishes every entity state change to an MQTT topic. Add this to your `configuration.yaml`:
+`mqtt_discoverystream_alt` is a HACS custom integration that publishes entity state changes to MQTT topics. It is more flexible than the built-in `mqtt_statestream` and supports retained messages, attributes, and timestamps.
+
+### 3a — Install via HACS
+
+1. Go to **HACS → Integrations → ⋮ → Custom repositories**.
+2. Add the repository URL: `https://github.com/NAStools/mqtt_discoverystream_alt` — Category: **Integration**.
+3. Search for **mqtt discoverystream alt** in HACS and click **Download**.
+4. Restart Home Assistant.
+
+### 3b — Configure in configuration.yaml
+
+Add this to your `configuration.yaml`:
 
 ```yaml
-mqtt_statestream:
-  base_topic: homeassistant
-  retain: true
-  publish_attributes: false
-  publish_timestamps: false
+mqtt_discoverystream_alt:
+  - base_topic: homeassistant        # Must match the Statestream prefix in DRADIS MQTT settings
+    publish_attributes: true         # Sends entity attributes (unit of measurement, friendly name, etc.)
+    publish_timestamps: true         # Sends the exact timestamp of each state change
+    publish_retain: true             # Retained messages let DRADIS discover entities immediately on subscribe
+    republish_time: 1                # Re-publishes all states on startup (seconds)
+    publish_discovery: true          # Publishes HA discovery payloads
+    include:
+      entities:
+        - switch.sonoff_1000bad702   # Add all entities you want to monitor
 ```
 
 | Option | Value | Why |
 |--------|-------|-----|
 | `base_topic` | `homeassistant` | Must match the **Statestream prefix** in DRADIS MQTT settings |
-| `retain: true` | required | Retained messages let DRADIS discover entities immediately on subscribe |
-| `publish_attributes` | `false` | Only state values are needed — attributes double the message volume |
-| `publish_timestamps` | `false` | Not used by DRADIS |
+| `publish_retain` | `true` | Required — retained messages let DRADIS discover entities immediately on subscribe |
+| `republish_time` | `1` | Ensures DRADIS receives current state on connect |
+| `include.entities` | list | Limits publishing to only the entities you want to monitor — recommended to avoid flooding the broker |
 
-After editing `configuration.yaml`, go to **Developer Tools → YAML → Check configuration**, then click **Restart** (or **Reload** if your HA version supports partial reload for `mqtt_statestream`).
+After editing `configuration.yaml`, go to **Developer Tools → YAML → Check configuration**, then **Restart** Home Assistant.
 
-> **Tip:** You can limit which entities are published by adding an `include` / `exclude` filter:
+> **Tip:** You can also include entire domains instead of individual entities:
 > ```yaml
-> mqtt_statestream:
->   base_topic: homeassistant
->   retain: true
->   include:
->     domains:
->       - binary_sensor
->       - sensor
->       - switch
->       - cover
+> include:
+>   domains:
+>     - binary_sensor
+>     - switch
+>     - sensor
 > ```
 
 ---
@@ -130,7 +142,7 @@ After editing `configuration.yaml`, go to **Developer Tools → YAML → Check c
 
 3. Click **Save**.
 
-> **Discovery note:** 🔍 Discover subscribes to the broker for 3 seconds and returns all entities that published a retained state. If an entity does not appear, either `retain: true` is not set in `mqtt_statestream`, or the entity has never changed state since statestream was enabled. Use the manual input field in that case: type `sensor.my_sensor` or `sensor/my_sensor` — both formats are accepted.
+> **Discovery note:** 🔍 Discover subscribes to the broker for 3 seconds and returns all entities that published a retained state. If an entity does not appear, either `publish_retain: true` is not set in the integration config, or the entity has never changed state since the integration was enabled. Use the manual input field in that case: type `switch/sonoff_1000bad702` — the `domain/object_id` format is required.
 
 ---
 
@@ -164,17 +176,11 @@ If the instructions field is **left empty**, the LLM autonomously decides whethe
 
 ---
 
-## Metrics
-
-When **Show metrics** is enabled in DRADIS Settings, each Telegram alert generated by an HA Monitor includes a `📊` line with duration, input tokens, and output tokens. Token usage from HA Monitor calls is also included in the `/tokens` totals.
-
----
-
 ## Troubleshooting
 
 | Symptom | Likely cause | Fix |
 |---------|-------------|-----|
-| 🔍 Discover returns empty list | `retain: true` not set, or no entity has changed state yet | Add `retain: true` to `mqtt_statestream`; trigger a state change manually |
+| 🔍 Discover returns empty list | `publish_retain: true` not set, or entity not in `include` list, or no state change has occurred yet | Check config; trigger a state change manually |
 | Test connection fails | Wrong host, port, or credentials | Check Mosquitto add-on logs; verify credentials |
 | Monitor shows as stopped | Broker unreachable or credentials rejected | Check MQTT settings; DRADIS retries automatically every 15 s |
 | Alert sent for every state change | Cooldown too short | Increase **Cooldown (min)** |

@@ -10,10 +10,10 @@ All persistent data is stored in the Supervisor `/data/` folder, which survives 
 | `/data/tasks.json` | Scheduled task configuration (managed from Web UI) |
 | `/data/monitors.json` | Scheduled monitor configuration (managed from Web UI) |
 | `/data/live_monitors.json` | Live monitor configuration (managed from Web UI) |
+| `/data/ha_monitors.json` | HA monitor configuration (managed from Web UI) |
 | `/data/google_calendar_token.json` | Google Calendar OAuth2 token (auto-refreshed) |
 | `/data/google_gmail_token.json` | Gmail OAuth2 token (auto-refreshed) |
 | `/data/google_tasks_token.json` | Google Tasks OAuth2 token (auto-refreshed) |
-| `/data/dradis_token_stats.json` | Cumulative token usage counters (input/output per agent, persisted across restarts) |
 
 ---
 

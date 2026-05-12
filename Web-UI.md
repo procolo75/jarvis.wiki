@@ -19,7 +19,6 @@ Lets you edit all non-sensitive DRADIS settings at runtime without restarting th
 | Agent instructions | `You are DRADIS, a versatile AI assistant.` | System prompt — defines the agent's role, behaviour, and any persistent facts about the user (name, preferences, language, etc.). |
 | Startup message | `✅ DRADIS online and ready.` | Telegram message sent when the app starts. |
 | Conversation history | `true` | Prepend the last N exchanges as context to each request. |
-| Show metrics | `false` | Send token usage and response time after each reply. |
 | Conversation history depth | `2` | Number of past exchanges kept in context (resets on restart). |
 | Timezone for scheduled tasks | `UTC` | Timezone used to interpret all cron expressions. Select from the dropdown (covers Europe, Americas, Asia, Africa, Pacific). Changes take effect on next save — no restart required. |
 
@@ -50,7 +49,6 @@ When enabled, DRADIS delegates web queries to `web_search`, which calls [Tavily]
 | Fallback Provider | *(blank)* | Provider to use if the primary model call fails. |
 | Fallback Model | *(blank)* | Model to retry with on API error. Leave blank to disable fallback. |
 | Additional instructions | — | Optional extra instructions appended to the agent's system prompt. |
-| Show metrics | `false` | Send a separate 🔍 metrics message after each web search (tokens, latency, model). |
 
 ---
 
@@ -81,7 +79,6 @@ When enabled, DRADIS automatically calls `get_weather` when the user asks about 
 | Fallback Provider | *(blank)* | Provider to use if the primary model call fails. |
 | Fallback Model | *(blank)* | Model to retry with on API error. Leave blank to disable fallback. |
 | Additional instructions | — | Optional extra instructions appended to the synthesis agent's system prompt. |
-| Show metrics | `false` | Send a separate 🌤 metrics message after each weather lookup (tokens, latency, model). |
 
 ### Weather variables fetched
 
@@ -116,7 +113,6 @@ Configure voice message transcription, powered by [Groq Whisper](https://console
 | Whisper Model | `whisper-large-v3-turbo` | Groq Whisper model for transcription. Click 🔄 to fetch available Whisper models. |
 | Language | `it` | ISO 639-1 language code for transcription (e.g. `en`, `fr`, `de`). |
 | Send transcription | `true` | Echo the transcribed text to Telegram as `🎙️ <text>` before the agent replies. |
-| Show metrics | `false` | Send a separate 🎙️ metrics message with transcription latency and model name. |
 
 ---
 
@@ -141,7 +137,6 @@ Three tools are available:
 | Fallback Provider | *(blank)* | Provider to use if the primary model call fails. |
 | Fallback Model | *(blank)* | Model to retry with on API error. Leave blank to disable fallback. |
 | Additional instructions | — | Optional extra instructions appended to the calendar sub-agent's system prompt. |
-| Show metrics | `false` | Send a separate 📅 metrics message after each calendar operation (tokens, latency, model). |
 
 ---
 
@@ -167,7 +162,6 @@ Four tools are available:
 | Fallback Provider | *(blank)* | Provider to use if the primary model call fails. |
 | Fallback Model | *(blank)* | Model to retry with on API error. Leave blank to disable fallback. |
 | Additional instructions | — | Optional extra instructions appended to the Gmail sub-agent's system prompt. |
-| Show metrics | `false` | Send a separate 📧 metrics message after each Gmail operation (tokens, latency, model). |
 
 ---
 
@@ -194,129 +188,5 @@ Five tools are available:
 | Fallback Provider | *(blank)* | Provider to use if the primary model call fails. |
 | Fallback Model | *(blank)* | Model to retry with on API error. Leave blank to disable fallback. |
 | Additional instructions | — | Optional extra instructions appended to the Google Tasks sub-agent's system prompt. |
-| Show metrics | `false` | Send a separate 📝 metrics message after each Tasks operation (tokens, latency, model). |
 
 Use `/todo` as a shortcut to list all open tasks without going through the full DRADIS team routing.
-
----
-
-## Scheduled Monitors
-
-Create LLM-free scheduled monitors that fetch data from external APIs and compute results entirely in Python. Monitors run on a cron schedule and deliver results to your Telegram chat. No model is invoked — output is deterministic and costs no tokens. Monitors are stored in `/data/monitors.json`.
-
-Click `+` in the Monitors sidebar header to create a new monitor. Each monitor has:
-
-| Field | Description |
-|-------|-------------|
-| Name | Display name shown in the sidebar. |
-| Enabled | Toggle — a green dot in the sidebar shows the monitor is active. |
-| Monitor type | Type of data source: **⛈️ Thunderstorm risk** or **🌧️ Rain alert** (both Open-Meteo, no API key required). |
-| Response language | Language of the Telegram report: 🇮🇹 **Italiano** (default) or 🇬🇧 **English**. |
-| Location | City name or geographic description (e.g. *Bacoli*, *Naples*, *Rome*). Resolved to coordinates via Open-Meteo geocoding. A live hint shows the resolved name and coordinates as you type. |
-| Forecast days | *(Thunderstorm only)* Number of days to fetch (1–7, default 2). |
-| Hours ahead | *(Rain alert only)* How many hours ahead to check for rain (1–24, default 2). |
-| Schedule preset | Dropdown of common schedules. |
-| Cron expression | Raw 5-part cron with live validation and next-fire preview. |
-
-### Thunderstorm risk monitor
-
-Fetches atmospheric instability data from [Open-Meteo](https://open-meteo.com) (free, no API key required) and computes a risk score for each time band of each forecast day. No LLM is used — all computation happens in Python.
-
-**Variables fetched (hourly):** CAPE, Lifted Index, Convective Inhibition (CIN), Wind Gusts, Precipitation Probability.
-
-**Risk score formula (0–10):**
-
-| Component | Weight | Rationale |
-|---|---|---|
-| CAPE (normalised to 3000 J/kg) | 35% | Primary energy driver |
-| Lifted Index (mapped from +4 to -8 K) | 30% | Atmospheric instability indicator |
-| Precipitation probability | 15% | Proxy for moisture and trigger |
-| Wind gusts (normalised to 100 km/h) | 10% | Convective intensity indicator |
-| CIN inverted (normalised to 200 J/kg) | 10% | High CIN suppresses storms |
-
-**Risk levels:**
-
-| Score | Level |
-|---|---|
-| 0.0 – 2.5 | 🟢 LOW |
-| 2.5 – 5.0 | 🟡 MODERATE |
-| 5.0 – 7.5 | 🟠 HIGH |
-| 7.5 – 10.0 | 🔴 SEVERE |
-
-The Telegram message shows one line per time band (NIGHT 00–06, MORNING 06–12, AFTERNOON 12–18, EVENING 18–24) with the raw parameter values and the computed risk label, plus a daily maximum at the end of each day.
-
-### Rain alert monitor
-
-Fetches 15-minute precipitation data from [Open-Meteo](https://open-meteo.com) (free, no API key required) for the next 24 hours and checks whether rain is forecast within the configured time window. **If no precipitation is expected, no Telegram message is sent** — the monitor is completely silent when conditions are clear.
-
-When rain is detected, the Telegram message lists every 15-minute slot in the window:
-
-- 🔵 slots with precipitation > 0 mm (amount shown in mm)
-- ⚪ dry slots (shown for context)
-- 💧 total precipitation for the window at the end
-
-| Field | Description |
-|---|---|
-| Location | City name resolved via Open-Meteo geocoding. |
-| Hours ahead | How far ahead to look for rain (1–24, default 2). |
-| Language | 🇮🇹 Italiano / 🇬🇧 English. |
-| Cron | How often to check (e.g. `0 * * * *` = every hour). |
-
-**Testing a monitor manually:** each monitor form includes a **▶ Test Monitor** button that triggers an immediate execution. The result is delivered to Telegram within seconds.
-
----
-
-## Tasks
-
-Create recurring automated tasks that DRADIS executes on a cron schedule and delivers to your Telegram chat. Tasks are stored in `/data/tasks.json`.
-
-Click `+` in the Tasks sidebar header to create a new task. Each task has:
-
-| Field | Description |
-|-------|-------------|
-| Name | Display name shown in the sidebar. |
-| Enabled | Toggle — a green dot in the sidebar shows the task is active. |
-| Schedule preset | Dropdown of common schedules: Every minute, Every hour, Daily at 8:00, Daily at 20:00, Every Monday at 9:00, Weekdays 9–18 every hour. |
-| Cron expression | Raw 5-part cron field (minute hour day month weekday). Editing it directly sets the preset to "Custom…" and shows a live human-readable description below the field. |
-| Instructions | What DRADIS should do at this time — passed directly to the main agent, which automatically selects the right tools (Web Search, Weather, Google Calendar, etc.) as needed. |
-
-When a task fires, the agent response is sent to your Telegram chat with a label identifying the task name. The active DRADIS model and all enabled sub-agents are used exactly as for regular messages. Cron jobs reload immediately on save/delete — no app restart required.
-
-**Testing a task manually:** each task form includes a **▶ Test Task** button. Clicking it triggers an immediate one-off execution of the task without altering the cron schedule. The result is delivered to Telegram exactly as a scheduled run would. This is useful for verifying instructions before enabling a task or debugging an existing one.
-
----
-
-## Live Monitors
-
-Create persistent push-based monitors that stay connected to an external data source and react to events in real time — no cron schedule, no polling. Live monitors are stored in `/data/live_monitors.json`.
-
-Click `+` in the **Live Monitors** sidebar header to create a new live monitor. Each live monitor has:
-
-| Field | Description |
-|-------|-------------|
-| Name | Display name shown in the sidebar. |
-| Enabled | Toggle — a green dot in the sidebar shows the monitor is active. When enabled, DRADIS starts the listener at startup (or immediately on save). |
-| Type | Push integration type. Currently: **⚡ Lightning alert**. |
-| Location | City name — resolved to coordinates via Open-Meteo geocoding. A live hint shows the resolved name and exact lat/lon as you type. |
-| Alert language | Language of the Telegram alert: 🇮🇹 Italiano (default) or 🇬🇧 English. |
-| Radius (km) | Strikes within this distance from the configured location trigger an alert (1–500 km, default 100). |
-| Alert cooldown (minutes) | After an alert fires, the monitor is silenced for this many minutes before the next event can trigger a new alert (1–1440, default 30). |
-| Status badge | Shows 🟢 Running or 🔴 Stopped — fetched live from the backend. |
-
-There is no cron field, no **▶ Test** button, and no "run now" action — the monitor is always-on when enabled.
-
-### ⚡ Lightning alert
-
-Subscribes to geohash-based MQTT topics covering the configured location and its 8 neighbouring cells.
-
-On a strike within radius and outside the cooldown window, sends a Telegram alert:
-
-```
-⚡ Fulmine rilevato — Bacoli
-📍 Distanza: 23.4 km a SE (138°)
-🔕 Prossimo alert tra 30 min
-🕐 14:37
-```
-
-Reconnects automatically on disconnect.
-
