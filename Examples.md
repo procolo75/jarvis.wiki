@@ -33,22 +33,26 @@ DRADIS calls `read_url` directly via Jina Reader. The page content is fetched (m
 
 ## Lightning alert *(live monitor — no cron, no LLM, no token cost)*
 
-DRADIS opens a persistent MQTT connection and listens for lightning strike data in real time. When a strike is detected within the configured radius, it fires an immediate Telegram alert — no polling, no cron, no LLM.
+DRADIS opens a persistent MQTT connection and listens for lightning strike data in real time. Each strike within the configured radius feeds a 60-minute sliding window buffer. Trajectory analysis (linear regression over 5-min windows) classifies the storm and adapts alert frequency automatically — no polling, no cron, no LLM.
+
+Alerts are sent only when the storm is **approaching** or **moving away**. A stationary storm or insufficient data produces no notification.
 
 | Field | Value |
 |-------|-------|
 | Type | ⚡ Lightning alert |
 | Location | Bacoli (auto-resolves to lat/lon) |
 | Radius | 50 km |
-| Cooldown | 30 min |
-| Language | 🇮🇹 Italiano |
+| Language | 🇬🇧 English |
 
-Sample alert:
+Sample alert (AVVICINAMENTO — storm approaching):
 ```
-⚡ Fulmine rilevato — Bacoli
-📍 Distanza: 23.4 km a SE (138°)
-🔕 Prossimo alert tra 30 min
-🕐 14:37
+⚡ Lightning detected — Bacoli
+📍 Distance: 28.3 km to NW (315°)
+🔴 Approaching at ~42 km/h
+⏱ Estimated arrival: 40 min
+⚡ Increasing intensity
+🔕 Next update in 5 min
+🕐 14:32
 ```
 
 No API key required. Reconnects automatically on disconnect. Configure in Web UI → **Live Monitors** → `+`.
@@ -153,11 +157,11 @@ Every morning DRADIS fetches the Terminal Aerodrome Forecast (TAF) for a configu
 
 ## Task management *(Google Tasks)*
 
-> *"Aggiungi comprare latte e chiamare il medico"*
+> *"Add buy milk and call the doctor"*
 > → DRADIS creates two tasks in your Google Tasks list and confirms.
 
-> *"Cosa ho da fare?"* → Lists all open tasks with IDs.
+> *"What do I have to do?"* → Lists all open tasks with IDs.
 
-> *"Segna come fatto il task 2"* → Marks the task as completed.
+> *"Mark task 2 as done"* → Marks the task as completed.
 
 *Requires: Google Tasks sub-agent enabled.*

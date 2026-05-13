@@ -14,7 +14,7 @@ DRADIS is a Home Assistant app that exposes a conversational AI agent controllab
 - **Google Tasks** — manage to-do lists via natural language (create, list, complete, delete, update) via OAuth2 (optional)
 - **Scheduled Tasks** — cron-based automation delivered to Telegram
 - **Scheduled Monitors** — LLM-free cron-based monitors (Thunderstorm risk, Rain alert) that fetch data from Open-Meteo and compute results in Python — no token cost, deterministic output
-- **Live Monitors** — persistent push-based monitors that stay connected and react to external events in real time, with no polling and no cron schedule. First type: ⚡ **Lightning alert** via MQTT
+- **Live Monitors** — persistent push-based monitors that stay connected and react to external events in real time, with no polling and no cron schedule. First type: ⚡ **Lightning alert** via MQTT — trajectory analysis classifies the storm as approaching or moving away and adapts alert frequency automatically; silent when stationary
 - **HA Monitors** — monitor any Home Assistant entity via MQTT. Select entities from the broker via 🔍 Discover, define binding LLM instructions (which states trigger an alert), and receive LLM-written Telegram alerts on state changes. Per-entity cooldown avoids spam. Requires: Mosquitto broker add-on + MQTT integration + `mqtt_discoverystream_alt` (HACS). → [[HA Monitors|HA-Monitors]]
 - **Collapsible sidebar** — all Web UI sidebar sections are collapsed by default for a clean overview; click any header to expand
 - **Duplicate task / monitor** — copy any task or monitor with the ⎘ button; the copy is created disabled and ready to edit
