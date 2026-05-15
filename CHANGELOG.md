@@ -1,4 +1,7 @@
 
+## [2.17.11] - 2026-05-15
+- **Fix — cron day-of-week**: APScheduler usa 0=Lun…6=Dom (non 0=Dom come Unix cron). Descrizione corretta in Tasks e Monitors. Aggiunto blocco `<details>` cron mancante nel pannello Monitor.
+
 ## [2.17.10] - 2026-05-15
 - **Refactor — Seismic Live Monitor: removed SQLite**: all event tracking is now in-memory (`_seen` dict). No disk DB, no `seismic.db`.
 - **UI — MQTT sidebar icon**: replaced nav-dot with 📡 emoji.
