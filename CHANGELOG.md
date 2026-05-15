@@ -1,4 +1,24 @@
 
+## [2.17.10] - 2026-05-15
+- **Refactor — Seismic Live Monitor: removed SQLite**: all event tracking is now in-memory (`_seen` dict). No disk DB, no `seismic.db`.
+- **UI — MQTT sidebar icon**: replaced nav-dot with 📡 emoji.
+- **UI — Nav dots**: increased to 12 px; red when inactive.
+
+## [2.17.9] - 2026-05-15
+- **Fix — Telegram /monitors: seismic live monitors** now show configured areas instead of "(Rome)".
+- **Fix — Web UI**: seismic live monitor icon changed from ⚡ to 🌍.
+- **Feature — Seismic Scheduled Monitor**: statistical report (histogram by magnitude and depth, no per-event list).
+
+## [2.17.8] - 2026-05-15
+- **Fix — Seismic Live Monitor**: event time now parsed from RSS `<title>`, not `pubDate`.
+- **Feature — Seismic Live Monitor**: quiet hours (`quiet_start` / `quiet_end`) — alerts queued during silence, flushed on exit.
+
+## [2.17.7] - 2026-05-15
+- **Feature — Seismic Scheduled Monitor**: new monitor type `seismic` backed by INGV GOSSIP JSON API. Configurable area and time range. Histogram report (magnitude + depth). No LLM.
+
+## [2.17.6] - 2026-05-15
+- **Feature — Seismic Live Monitor**: polls INGV GOSSIP RSS every 60 s. Alerts on new events and Automatico → Rivisto promotions. Maps link included. Web UI: area checkboxes, location/radius hidden.
+
 ## [2.16.0] - 2026-05-12
 - **Removed — Token tracking & metrics**: completely removed all token counting infrastructure, Telegram commands `/tokens` and `/tokens_reset`, and all "Show metrics" toggles from the Web UI. Simplifies the codebase and eliminates unnecessary overhead.
 - **HA Monitors — MQTT integration**: updated prerequisites from `mqtt_statestream` to `mqtt_discoverystream_alt` (HACS). Full setup guide updated on the Wiki.
