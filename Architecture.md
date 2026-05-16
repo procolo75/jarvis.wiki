@@ -1,50 +1,85 @@
 # Architecture
 
+## Overview
+
 DRADIS uses an **agno Team** design (`coordinate` mode): a DRADIS leader agent orchestrates a team of specialist member agents. When the user sends a message the leader decides which members to invoke, runs them **in parallel**, and synthesises their responses into a single reply. If no sub-agents are enabled, DRADIS falls back to a single-agent path with no overhead.
 
-## Fallback model (v2.5.0 — improved in v2.7.0, v2.8.3–2.8.4)
+## Source Layout
 
-Each agent (DRADIS, Web Search, Weather, Google Calendar, Gmail) supports an independent fallback provider and model. When an API call fails, DRADIS:
+```
+dradis/
+├── main.py                  # Entry point — wires all components together
+├── core.py                  # create_agent(), create_team(), provider helpers
+├── agents/
+│   ├── gcal.py              # Google Calendar sub-agent + OAuth
+│   ├── gmail.py             # Gmail sub-agent + OAuth
+│   ├── gtasks.py            # Google Tasks sub-agent + OAuth
+│   ├── weather.py           # Weather sub-agent (Open-Meteo)
+│   └── web_search.py        # Web Search sub-agent (Tavily + Jina)
+├── bot/
+│   ├── state.py             # Global state, startup, settings, history, fallback engine
+│   ├── scheduler.py         # Task/monitor cron jobs, live-monitor lifecycle
+│   ├── commands.py          # /info, /gcalauth, /gmailauth, /gtasksauth, /todo
+│   └── handlers.py          # Telegram message, voice, and callback handlers
+├── monitors/
+│   ├── thunderstorm.py      # Thunderstorm risk monitor (Open-Meteo, no LLM)
+│   ├── rain.py              # Rain alert monitor (Open-Meteo, no LLM)
+│   └── seismic.py           # Seismic report monitor (INGV GOSSIP, no LLM)
+├── live_monitors/
+│   ├── lightning.py         # Lightning live monitor (MQTT + DBSCAN)
+│   ├── ha.py                # HA entity monitor (MQTT statestream)
+│   └── seismic.py           # Seismic live monitor (INGV GOSSIP polling)
+└── web/
+    ├── store.py             # Shared data layer: load/save, callbacks, cron validation
+    ├── models.py            # Pydantic request models
+    ├── server.py            # FastAPI app assembly
+    └── routes/
+        ├── settings.py      # GET /, /api/config, /api/settings, /api/server-timezone
+        ├── agents.py        # /api/agents, /api/models, /api/speedtest, /api/voice-*
+        ├── tasks.py         # /api/tasks CRUD, /api/tasks/validate-cron
+        ├── monitors.py      # /api/monitors, /api/live-monitors, /api/ha-monitors CRUD
+        └── tools.py         # Google OAuth callbacks, /api/websearch-test, /api/weather-test
+```
 
-1. Detects the failure — agno never re-raises model errors; instead it sets `response.status = "ERROR"` and puts the error message in `response.content`. DRADIS checks both `status == "ERROR"` and empty content to catch all failure modes (rate limits, provider errors, context-window exceeded, etc.)
-2. Sends a Telegram warning: *"⚠️ Primary model failed — replied via fallback ✅"* if the fallback succeeds
-3. Rebuilds the executor (and any sub-agents) using the fallback settings and retries
-4. If the fallback also fails, sends a final `❌ Both primary and fallback models failed` Telegram notification with both model names
+## Fallback Model
 
-The logic is centralised in the `_run_with_fallback()` helper, shared by both `handle_message` and `run_scheduled_task`.
+Each agent (DRADIS, Web Search, Weather, Google Calendar, Gmail, Google Tasks) supports an independent fallback provider and model. When an API call fails, DRADIS:
 
-Fallback settings are configured from the Web UI. Leaving the fallback model blank disables the feature for that agent.
+1. Detects the failure — agno never re-raises model errors; it sets `response.status = "ERROR"` and puts the error message in `response.content`. DRADIS checks both `status == "ERROR"` and empty content to catch all failure modes.
+2. Sends a Telegram warning: *"⚠️ Primary model failed — replied via fallback ✅"* if the fallback succeeds.
+3. Rebuilds the executor (and any sub-agents) using the fallback settings and retries.
+4. If the fallback also fails, sends a `❌ Both primary and fallback models failed` Telegram notification.
 
-## Telegram API error notifications (v2.5.0)
+The logic is centralised in `_run_with_fallback()` in `bot/state.py`, shared by both `handle_message` and `run_scheduled_task`.
 
-All API call failures send a Telegram notification:
+## Scheduling
 
-- **Primary model failure**: if the primary model returns an error or empty response, a warning is sent before the fallback retry (or the error is surfaced directly if no fallback is configured).
-- **Fallback model failure**: a separate ❌ notification is sent if the fallback also fails.
-- **Scheduled task failures**: the same logic applies during cron-scheduled task execution.
-- **Monitor failures**: `run_scheduled_monitor` catches all runner exceptions and sends a `❌ Monitor failed: ExceptionClass` Telegram notification; a full Python traceback is also printed to HA logs.
+DRADIS uses **APScheduler** (`AsyncIOScheduler`) for cron-based jobs. Both task and monitor jobs share the same scheduler instance. Cron wrappers (`_cron_task`, `_cron_monitor`) use `asyncio.run_coroutine_threadsafe(coro, _main_loop)` to ensure coroutines always run in the correct event loop, regardless of how APScheduler dispatches them.
 
-## Tool call limit (v2.4.0)
+Live monitors run as persistent asyncio tasks — no cron, no polling. They connect on startup (or on save), listen for push events, and reconnect automatically on disconnect.
 
-Each sub-agent is created with a `tool_call_limit` to prevent runaway tool-use loops: **4** for Gmail and Google Calendar (which may need multiple sequential tool calls for complex tasks such as search-then-send or fetch-then-delete), **2** for Weather and Web Search (single-tool agents). The limit is enforced by agno's `Agent.tool_call_limit` parameter and caps the worst-case LLM calls per sub-agent regardless of model behaviour.
+## Data Flow — Regular Message
 
-**Routing** is driven by each member's tool docstrings — the team leader LLM decides which members to invoke based on the user message and the tool descriptions. No keyword matching or hidden text is injected.
+```
+User (Telegram)
+  → handle_message()                  [bot/handlers.py]
+  → _run_with_fallback()              [bot/state.py]
+    → _build_executor()               [bot/state.py]
+      → _build_members()              [bot/state.py]
+        → create_weather_agent()      [agents/weather.py]
+        → create_web_search_agent()   [agents/web_search.py]
+        → create_gcal_agent()         [agents/gcal.py]
+        → ...
+    → Team.arun(message)              [agno]
+  → send_message(result)              [Telegram]
+```
 
-**Additional instructions**: each member applies its own per-agent `*_instructions` setting from the Web UI, appended to the member's system prompt at runtime.
+## Data Flow — Scheduled Monitor
 
-**Extensibility**: adding a new member requires creating a new `create_X_agent(settings)` factory file and registering it in `_build_members()` in `main.py`. No changes to message handling, metrics, or token tracking are needed.
-
-## Source layout
-
-| File | Responsibility |
-|------|---------------|
-| `main.py` | Telegram bot, message handlers, cron scheduler, OAuth flows, team assembly |
-| `agent_core.py` | `create_agent()`, `create_team()`, provider helpers, token tracking |
-| `agents/web_search.py` | Web Search member agent — `create_web_search_agent()` |
-| `agents/weather.py` | Weather member agent — `fetch_weather()` + `create_weather_agent()` |
-| `agents/gmail.py` | Gmail member agent — `create_gmail_agent()` + OAuth token management |
-| `agents/gcal.py` | Google Calendar member agent — `create_gcal_agent()` + OAuth token management |
-| `agents/gtasks.py` | Google Tasks member agent — `create_gtasks_agent()` + OAuth token management |
-| `agents/thunderstorm_monitor.py` | Thunderstorm risk monitor — LLM-free, fetches Open-Meteo instability data, computes risk score in Python |
-| `agents/rain_monitor.py` | Rain alert monitor — LLM-free, fetches 15-min precipitation data from Open-Meteo, silent when no rain |\
-| `agents/lightning_live_monitor.py` | Lightning live monitor — LLM-free, persistent MQTT listener; `LightningLiveMonitor` + `LiveMonitorManager` singleton |
+```
+APScheduler (cron fire)
+  → _cron_monitor()                   [bot/scheduler.py]
+  → run_scheduled_monitor()           [bot/scheduler.py]
+    → _MONITOR_RUNNERS[type](monitor) [monitors/thunderstorm.py etc.]
+    → send_message(report)            [Telegram]
+```

@@ -1,11 +1,14 @@
 ## DRADIS Agentic AI for Home Assistant
 
 - [[Home]]
-- [[Architecture]]
-- [[Examples]]
 - [[Installation]]
 - [[Configuration]]
+- [[Architecture]]
+- [[Agents]]
+- [[Tasks]]
+- [[Monitors]]
+- [[Live Monitors|Live-Monitors]]
+- [[HA Monitors|HA-Monitors]]
 - [[Web UI|Web-UI]]
 - [[Telegram Commands|Telegram-Commands]]
-- [[Persistent Data|Persistent-Data]]
-- [[HA Monitors|HA-Monitors]]
+- [[Troubleshooting]]

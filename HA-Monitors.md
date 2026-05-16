@@ -1,241 +1,112 @@
 # HA Monitors
 
-HA Monitors let DRADIS watch any Home Assistant entity and react whenever its state changes. Each monitor has its own **alert mode** — choose between a fully LLM-written Telegram message or an instant template-based message with no LLM call.
-
----
-
-## How it works
-
-```
-Home Assistant entity
-        │  state change
-        ▼
-mqtt_discoverystream_alt  ──publishes──▶  Mosquitto broker
-                                                │
-                                      DRADIS subscribes (MQTT)
-                                                │
-                              ┌─────────────────▼──────────────────┐
-                              │           pipeline per message      │
-                              │                                     │
-                              │  1. First message after connect?    │
-                              │     → record state silently         │
-                              │       (retained, no alert)          │
-                              │                                     │
-                              │  2. State unchanged? → skip         │
-                              │                                     │
-                              │  3. State filter active?            │
-                              │     state not in filter? → skip     │
-                              │                                     │
-                              │  4. Within cooldown window? → skip  │
-                              │                                     │
-                              │  5. Alert mode?                     │
-                              │     ├─ LLM     → call DRADIS agent  │
-                              │     │            send if not SKIP   │
-                              │     └─ Direct  → format template    │
-                              │                  send immediately   │
-                              └─────────────────────────────────────┘
-```
-
-DRADIS opens a persistent MQTT connection to the Mosquitto broker and subscribes to the MQTT topics of the selected entities. No HA Supervisor API is required — only network access to the broker.
-
----
+Monitor any Home Assistant entity via MQTT and receive a Telegram alert whenever its state changes. Each monitor supports two alert modes: **LLM** (DRADIS writes the message using your instructions and its full capabilities) or **Direct Telegram** (immediate fixed-format message, zero LLM cost). HA monitors are stored in `/data/ha_monitors.json`.
 
 ## Prerequisites
 
-| Component | Role |
-|-----------|------|
-| **Mosquitto broker** add-on | MQTT broker inside HA |
-| **MQTT integration** | Connects HA to Mosquitto |
-| **mqtt_discoverystream_alt** (HACS) | Publishes entity states to MQTT topics |
+- **Mosquitto broker** add-on (HA Add-on store)
+- **MQTT integration** (HA Devices & Services)
+- **`mqtt_discoverystream_alt`** custom integration (installed via HACS)
 
----
+## Quick Setup
 
-## Step 1 — Install the Mosquitto broker add-on
+**Step 1 — Install and configure `mqtt_discoverystream_alt`:**
 
-1. In Home Assistant go to **Settings → Add-ons → Add-on store**.
-2. Search for **Mosquitto broker** and click **Install**.
-3. Go to the add-on **Configuration** tab. To create a dedicated MQTT user (recommended), scroll to the `logins` section and add:
-
-```yaml
-logins:
-  - username: dradis
-    password: your_password_here
-```
-
-4. Click **Save**, then go to the **Info** tab and click **Start**.
-5. Enable **Start on boot** and **Watchdog**.
-
-> **Note:** If you leave `logins` empty, Mosquitto will accept connections from any HA user using their HA username and password.
-
----
-
-## Step 2 — Configure the MQTT integration
-
-1. Go to **Settings → Devices & Services → Add integration**.
-2. Search for **MQTT** and click it.
-3. Fill in:
-   - **Broker**: `core-mosquitto` (or `localhost` if running on the same host)
-   - **Port**: `1883`
-   - **Username / Password**: the credentials you set in Step 1 (leave blank if using HA user auth)
-4. Click **Submit** and confirm.
-
----
-
-## Step 3 — Install mqtt_discoverystream_alt from HACS
-
-`mqtt_discoverystream_alt` is a HACS custom integration that publishes entity state changes to MQTT topics. It supports retained messages, attributes, and timestamps — making it more suitable for DRADIS than the built-in `mqtt_statestream`.
-
-### 3a — Install via HACS
-
-1. Go to **HACS → Integrations → ⋮ → Custom repositories**.
-2. Add the repository URL: `https://github.com/NAStools/mqtt_discoverystream_alt` — Category: **Integration**.
-3. Search for **mqtt discoverystream alt** in HACS and click **Download**.
-4. Restart Home Assistant.
-
-### 3b — Configure in configuration.yaml
-
-Add this to your `configuration.yaml`:
+Add to `configuration.yaml`:
 
 ```yaml
 mqtt_discoverystream_alt:
-  - base_topic: homeassistant        # Must match the Statestream prefix in DRADIS MQTT settings
-    publish_attributes: true         # Sends entity attributes (unit of measurement, friendly name, etc.)
-    publish_timestamps: true         # Sends the exact timestamp of each state change
-    publish_retain: true             # Retained messages let DRADIS discover entities immediately on subscribe
-    republish_time: 1                # Re-publishes all states on startup (seconds)
-    publish_discovery: true          # Publishes HA discovery payloads
+  - base_topic: homeassistant
+    publish_attributes: true
+    publish_timestamps: true
+    publish_retain: true
+    republish_time: 1
+    publish_discovery: true
     include:
       entities:
-        - switch.sonoff_1000bad702   # Add all entities you want to monitor
+        - switch.your_entity_here
+        - sensor.your_sensor
 ```
 
-| Option | Value | Why |
-|--------|-------|-----|
-| `base_topic` | `homeassistant` | Must match the **Statestream prefix** in DRADIS MQTT settings |
-| `publish_retain` | `true` | Required — retained messages let DRADIS discover entities immediately on subscribe |
-| `republish_time` | `1` | Ensures DRADIS receives current state on connect |
-| `include.entities` | list | Limits publishing to only the entities you want to monitor — recommended to avoid flooding the broker |
+Restart Home Assistant.
 
-After editing `configuration.yaml`, go to **Developer Tools → YAML → Check configuration**, then **Restart** Home Assistant.
+**Step 2 — Configure MQTT in DRADIS:**
 
-> **Tip:** You can also include entire domains instead of individual entities:
-> ```yaml
-> include:
->   domains:
->     - binary_sensor
->     - switch
->     - sensor
-> ```
-
----
-
-## Step 4 — Configure DRADIS MQTT settings
-
-1. Open the DRADIS Web UI.
-2. In the sidebar go to **Settings → MQTT / Home Assistant**.
-3. Fill in:
-   - **Broker Host**: `core-mosquitto` (or the IP/hostname of your broker)
-   - **Port**: `1883`
-   - **Username / Password**: same credentials as Step 1
-   - **Statestream prefix**: `homeassistant` (must match `base_topic` in `configuration.yaml`)
-4. Click **Test connection** — you should see ✅ `core-mosquitto:1883`.
-5. Click **Save**.
-
----
-
-## Step 5 — Create an HA Monitor
-
-1. In the sidebar expand **HA Monitors** and click **+**.
-2. Fill in the form:
-
-| Field | Description |
-|-------|-------------|
-| **Name** | A label for this monitor (e.g. `Door sensors`) |
-| **Entities** | Click 🔍 **Discover** to fetch entities from the broker, or type `domain/object_id` manually and click **+ Add** |
-| **State filter** | Comma-separated list of states that pass through (e.g. `on, off`). Leave empty to pass all state changes. Evaluated before cooldown and before any LLM call. |
-| **Alert mode** | How DRADIS reacts to a state change — see below |
-| **Cooldown (min)** | Minimum minutes between alerts for the same entity (default: 60) |
-| **Enabled** | Toggle to activate/deactivate without deleting |
-
-3. Click **Save**.
-
-> **Discovery note:** 🔍 Discover subscribes to the broker for 3 seconds and returns all entities that published a retained state. If an entity does not appear, either `publish_retain: true` is not set in the integration config, or the entity has never changed state since the integration was enabled. Use the manual input field in that case: type `switch/sonoff_1000bad702` — the `domain/object_id` format is required.
-
----
-
-## Alert modes
-
-### LLM mode
-
-DRADIS calls its full agent (including all enabled sub-agents such as Google Calendar, Gmail, Tasks, etc.) with a prompt containing the entity ID, the new state, and your optional instructions. The LLM writes and sends the Telegram message.
-
-Additional fields shown in the form when this mode is selected:
-
-| Field | Description |
-|-------|-------------|
-| **DRADIS Instructions** | What DRADIS should do when the state changes. Leave empty and DRADIS decides autonomously. See [Writing instructions](#writing-instructions). |
-| **Alert language** | Language of the generated Telegram message |
-
-If the LLM returns an empty response, no message is sent and the cooldown timer is **not** updated. Use the **State filter** field to prevent the LLM from being called at all for unwanted states.
-
-**When to use LLM mode:** when you want a natural-language message or when you want DRADIS to take an action (send an email, create a task, etc.) in response to the state change.
-
----
-
-### Direct Telegram mode
-
-No LLM call is made. DRADIS immediately formats and sends a message using a configurable template.
-
-Additional field shown in the form when this mode is selected:
+In the Web UI go to **Settings → MQTT / Home Assistant**:
 
 | Field | Default | Description |
 |-------|---------|-------------|
-| **Message template** | `⚡ {entity}: {state} — {time}` | Template for the Telegram message. Supports three variables: `{entity}`, `{state}`, `{time}` |
+| Broker host | `core-mosquitto` | Hostname or IP of the MQTT broker. Use `core-mosquitto` for the HA Mosquitto add-on. |
+| Port | `1883` | MQTT broker port. |
+| Username | *(blank)* | MQTT username (leave blank if no authentication). |
+| Password | *(blank)* | MQTT password. |
+| Statestream prefix | `homeassistant` | Must match the `base_topic` in `configuration.yaml`. |
 
-| Variable | Value |
-|----------|-------|
-| `{entity}` | The entity ID (e.g. `switch/sonoff_1000bad702`) |
-| `{state}` | The new state value (e.g. `on`) |
-| `{time}` | Timestamp in `YYYY-MM-DD HH:MM` format (DRADIS timezone) |
+Click **Save**, then **Test connection** to verify.
 
-**When to use Direct mode:** when you want a fixed, deterministic notification with no LLM cost — ideal for simple on/off alerts or state logging.
+**Step 3 — Create an HA Monitor:**
 
----
+Expand **HA Monitors** → click `+` → configure the monitor fields → click **Save**.
 
-## Writing instructions (LLM mode)
+## Monitor Fields
 
-Instructions are sent verbatim to DRADIS as part of the state-change prompt. Use the **State filter** field to restrict which states reach the LLM at all — this is more reliable than telling the LLM to ignore certain states.
+| Field | Description |
+|-------|-------------|
+| Name | Display name shown in the sidebar. |
+| Enabled | Green dot when active. |
+| Entities | One or more HA entities to watch. Type `domain/entity_id` (e.g. `switch/lights`) or native HA format (`switch.lights`). Click **🔍 Discover** to browse entities currently publishing to the broker. |
+| State filter | Optional comma-separated list of states that trigger an alert (e.g. `on, off`). Leave blank to alert on any state change. States not in the list are silently discarded before any LLM call or Telegram send. |
+| Alert mode | **LLM** — DRADIS processes the state change using your instructions. **Direct Telegram** — sends a fixed-format message immediately, no LLM call. |
+| DRADIS Instructions | *(LLM mode only)* What DRADIS should do when the state changes. Examples: *"Send a Telegram message warning the switch turned off."* / *"Send an email with subject 'Sensor alert'."* Instructions are binding — the LLM always follows them. If empty, DRADIS sends a default Telegram alert. |
+| Message template | *(Direct mode only)* Fixed Telegram message. Supports `{entity}`, `{state}`, `{previous_state}`, `{time}`. Default: `⚡ {entity}: {state} — {time}`. |
+| Alert language | Language of the alert: 🇮🇹 Italiano or 🇬🇧 English. |
+| Cooldown per entity (min) | Minimum time between alerts for the same entity (1–1440 min, default 60). Cooldown is only consumed when an alert is actually sent (SKIP responses do not consume cooldown). |
+| Status badge | 🟢 Running / 🔴 Stopped — fetched live from the backend. |
 
-**Examples:**
+## Alert Modes
+
+### LLM Mode
+
+The full DRADIS agent (with all enabled sub-agents: Telegram, Gmail, Google Tasks, etc.) receives the entity ID, new state, previous state, timestamp, and your instructions. It executes the instructions directly — there is no SKIP mechanism. Use this when you want smart, context-aware responses (e.g. send an email, create a task, check a calendar).
+
+### Direct Telegram Mode
+
+Sends a fixed Telegram message immediately on state change. Zero LLM cost, zero latency. Use this for simple notifications where no intelligence is needed.
+
+**Template variables:**
+
+| Variable | Description |
+|----------|-------------|
+| `{entity}` | Entity ID (e.g. `switch/lights`) |
+| `{state}` | New state (e.g. `on`) |
+| `{previous_state}` | Previous state (e.g. `off`) |
+| `{time}` | Local timestamp (e.g. `14:32`) |
+
+## Behaviour Details
+
+- **Retained message on (re)connect**: when the MQTT broker sends a retained message (initial state) on connect, the monitor silently records it as the baseline and does **not** alert. Only subsequent real state changes trigger alerts.
+- **State filter**: states not in the filter list are discarded before any processing — this prevents unnecessary LLM calls or Telegram messages.
+- **Cooldown**: updated only when an alert is actually sent. A SKIP response (LLM mode) or a filtered state does not update the cooldown.
+
+## Example — Switch Alert
 
 ```
-The device turned off. Send a brief Telegram notification.
+Name:         Lights monitor
+Entities:     switch.living_room_lights
+State filter: off
+Alert mode:   Direct Telegram
+Template:     ⚠️ {entity} turned {state} at {time}
+Cooldown:     5 min
 ```
 
-```
-The switch changed state. Notify me with the new state and the time.
-```
+## Example — Smart Alert with Email
 
 ```
-Temperature sensor updated. If the value exceeds 30, send an alert.
+Name:         Security sensor
+Entities:     binary_sensor.front_door
+State filter: on
+Alert mode:   LLM
+Instructions: Send a Telegram message "🚨 Front door opened at {time}".
+              Also send an email to me with subject "Security alert: front door".
+Cooldown:     10 min
 ```
-
-```
-The device is now unavailable. Create a Google Tasks reminder to check it.
-```
-
-If the instructions field is **left empty**, DRADIS autonomously decides what to do with the state change — useful for exploratory monitoring but less predictable.
-
----
-
-## Troubleshooting
-
-| Symptom | Likely cause | Fix |
-|---------|-------------|-----|
-| 🔍 Discover returns empty list | `publish_retain: true` not set, or entity not in `include` list, or no state change has occurred yet | Check config; trigger a state change manually |
-| Test connection fails | Wrong host, port, or credentials | Check Mosquitto add-on logs; verify credentials |
-| Monitor shows as stopped | Broker unreachable or credentials rejected | Check MQTT settings; DRADIS retries automatically every 15 s |
-| Alert sent for every state change | Cooldown too short, or state filter not set | Increase **Cooldown (min)** or add a **State filter** |
-| No alert for expected state | State filter too restrictive, or LLM returned empty response, or entity not in monitor list | Check state filter and instructions |
-| LLM mode — alert not sent | LLM returned an empty response | Review DRADIS Instructions; use Direct mode for unconditional alerts |
-| Direct mode — wrong format | Template variables mistyped | Use exactly `{entity}`, `{state}`, `{time}` |
