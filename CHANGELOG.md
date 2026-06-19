@@ -1,4 +1,7 @@
 
+## [2.25.0] - 2026-06-19
+- **Feat — Weather Charts monitor**: new `📊 Weather Charts (Open-Meteo)` scheduled monitor. Fetches hourly forecasts for up to 5 NWP models (ECMWF IFS, ICON EU, MF ARPEGE, GFS Global, ItaliaMeteo ARPAE) and sends one PNG chart per selected variable as separate Telegram photos. 11 variables supported. No LLM, no API key required.
+
 ## [2.17.11] - 2026-05-15
 - **Fix — cron day-of-week**: APScheduler usa 0=Lun…6=Dom (non 0=Dom come Unix cron). Descrizione corretta in Tasks e Monitors. Aggiunto blocco `<details>` cron mancante nel pannello Monitor.
 

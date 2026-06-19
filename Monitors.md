@@ -19,7 +19,7 @@ Click `+` in the **Scheduled Monitors** sidebar header.
 |-------|-------------|
 | Name | Display name shown in the sidebar. |
 | Enabled | Green dot in sidebar when active. |
-| Monitor type | **⛈️ Thunderstorm risk**, **🌧️ Rain alert**, **🌍 Seismic report**, or **☁️ Google Drive Backup**. |
+| Monitor type | **⛈️ Thunderstorm risk**, **🌧️ Rain alert**, **📊 Weather Charts**, **🌍 Seismic report**, or **☁️ Google Drive Backup**. |
 | Response language | 🇮🇹 Italiano (default) or 🇬🇧 English. |
 | Location | City name — resolved to coordinates via Open-Meteo geocoding. Live hint shows coordinates as you type. Not used for seismic type (uses area checkboxes instead). |
 | Cron expression | 5-part cron with live validation and next-fire preview. |
@@ -87,6 +87,60 @@ Type:        🌧️ Rain alert
 Location:    Bacoli
 Hours ahead: 2
 Cron:        0 * * * *
+```
+
+---
+
+## 📊 Weather Charts Monitor
+
+Fetches hourly forecasts from [Open-Meteo](https://open-meteo.com) (free, no API key required) for up to 5 NWP models and sends **one PNG chart per selected variable** as separate Telegram photos. No LLM used.
+
+**Supported models:**
+
+| Model | Coverage | Horizon | Notes |
+|-------|----------|---------|-------|
+| ECMWF IFS 9km | Global | ~10 days | No UV index |
+| ICON EU 7km | Europe | 5 days | |
+| Météo-France ARPEGE | Europe | 4 days | |
+| GFS Global | Global | 16 days | Supports all variables |
+| ItaliaMeteo ARPAE | Italy | 48h | ICON 2i, 2 km resolution |
+
+**Supported variables:**
+
+| Variable | Unit | Notes |
+|----------|------|-------|
+| Temperature 2m | °C | All models |
+| Apparent Temperature | °C | All models |
+| Precipitation | mm | Always sent, even at zero |
+| Precipitation Probability | % | ECMWF IFS + GFS only; always sent |
+| Wind Speed 10m | km/h | All models |
+| Humidity 2m | % | All models |
+| Sea Level Pressure | hPa | All models |
+| Cloud Cover | % | All models |
+| UV Index | — | GFS only; suppressed if all-zero |
+| Geopotential 500 hPa | m | All models |
+| Temperature 850 hPa | °C | All models |
+
+**Additional fields:**
+
+| Field | Default | Description |
+|-------|---------|-------------|
+| Forecast days | 3 | Number of days to fetch (1–7). |
+| Weather models | ECMWF IFS 9km | Select one or more models (checkboxes with description). |
+| Variables to plot | Temperature, Precipitation, Wind | Each selected variable generates one chart image. |
+
+**Precipitation and precipitation probability** are always sent even when all values are zero — so you know no rain is expected. UV index is suppressed when all-zero (night or overcast periods).
+
+**Example configuration:**
+
+```
+Name:             Morning Weather Charts
+Type:             📊 Weather Charts (Open-Meteo)
+Location:         Naples
+Forecast days:    3
+Weather models:   ECMWF IFS 9km ✅  ICON EU 7km ✅  GFS Global ✅
+Variables:        Temperature 2m ✅  Precipitation ✅  Wind Speed ✅  Precip. Probability ✅
+Cron:             0 7 * * *
 ```
 
 ---
