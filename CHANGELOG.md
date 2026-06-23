@@ -1,4 +1,7 @@
 
+## [2.25.1] - 2026-06-23
+- **Fix — Lightning Monitor: "storm cleared" / "still approaching" without the initial alert**: zone labels emitted raw `<15 km` / `>50 km`, which Telegram's HTML parser rejected (`can't parse entities`), silently dropping the initial and zone-change alerts. Plus `send_telegram` swallowed the error and returned `None`, so the monitor still flipped `initial_alert_sent` and later fired the all-clear with no prior warning. Fixed: labels now use `&lt;`/`&gt;` entities, and alert flags are promoted only on a confirmed send (retried otherwise).
+
 ## [2.25.0] - 2026-06-19
 - **Feat — Weather Charts monitor**: new `📊 Weather Charts (Open-Meteo)` scheduled monitor. Fetches hourly forecasts for up to 5 NWP models (ECMWF IFS, ICON EU, MF ARPEGE, GFS Global, ItaliaMeteo ARPAE) and sends one PNG chart per selected variable as separate Telegram photos. 11 variables supported. No LLM, no API key required.
 
