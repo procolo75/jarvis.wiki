@@ -1,4 +1,7 @@
 
+## [2.26.0] - 2026-06-26
+- **Feat — Lightning Monitor: single location-level threat state machine**: replaces the per-DBSCAN-cell zone alerts that split one storm front into several "Storm detected — Undetermined" messages with jumping distance/direction and clear↔approaching flapping. All activity is now reduced to the nearest-cell distance, tracked as a 30-min series driving trend/velocity/ETA. One state machine per monitor sends 🟡 WATCH → 🔴 WARNING → ✅ CLEAR: alerts only on level change (+10-min periodic in WARNING), WARNING needs a confirmed approach (≥2 approaching polls, ≥3 strikes, close/short-ETA), CLEAR needs 25 min of silence — both with hysteresis. No more "Undetermined". State advances only on a confirmed Telegram send.
+
 ## [2.25.1] - 2026-06-23
 - **Fix — Lightning Monitor: "storm cleared" / "still approaching" without the initial alert**: zone labels emitted raw `<15 km` / `>50 km`, which Telegram's HTML parser rejected (`can't parse entities`), silently dropping the initial and zone-change alerts. Plus `send_telegram` swallowed the error and returned `None`, so the monitor still flipped `initial_alert_sent` and later fired the all-clear with no prior warning. Fixed: labels now use `&lt;`/`&gt;` entities, and alert flags are promoted only on a confirmed send (retried otherwise).
 
