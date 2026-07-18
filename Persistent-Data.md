@@ -6,7 +6,7 @@ All persistent data is stored in the Supervisor `/data/` folder, which survives 
 |------|---------|
 | `/data/options.json` | App configuration managed by HA (API keys, etc.) |
 | `/data/dradis_settings.json` | Runtime settings edited from the Web UI |
-| `/data/agents.json` | Custom sub-agent configuration (managed from Web UI) |
+| `/data/agents.json` | Legacy custom-agent config (unused in v3) |
 | `/data/tasks.json` | Scheduled task configuration (managed from Web UI) |
 | `/data/monitors.json` | Scheduled monitor configuration (managed from Web UI) |
 | `/data/live_monitors.json` | Live monitor configuration (managed from Web UI) |
@@ -25,15 +25,10 @@ To give DRADIS persistent knowledge about the user (name, preferences, language,
 
 ---
 
-## Agent Label
+## Token usage footer
 
-Every DRADIS response includes an italic footer indicating which agent(s) processed the request:
+Replies carry no agent/tool footer in v3. When **Log token usage** is enabled (Settings → DRADIS), each chat and task reply ends with an italic token line:
 
-- `🤖 DRADIS` — standard reply
-- `🤖 DRADIS · Web Search` — reply involved the web search sub-agent
-- `🤖 DRADIS · Weather` — reply involved the weather sub-agent
-- `🤖 DRADIS · Google Calendar` — reply involved the Google Calendar sub-agent
-- `🤖 DRADIS · Gmail` — reply involved the Gmail sub-agent
-- `🤖 DRADIS · Google Tasks` — reply involved the Google Tasks sub-agent
-- Multiple labels are combined, e.g. `🤖 DRADIS · Web Search · Weather`
-- For scheduled tasks the task name is appended: `🤖 DRADIS · <task name>`
+- `🔢 in 2450 · out 180` — input/output tokens for that turn (summed across all tool rounds)
+
+When the toggle is off, no footer is shown.

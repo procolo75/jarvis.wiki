@@ -4,7 +4,7 @@
 - [[Installation]]
 - [[Configuration]]
 - [[Architecture]]
-- [[Agents]]
+- [[Tools]]
 - [[Tasks]]
 - [[Monitors]]
 - [[Live Monitors|Live-Monitors]]

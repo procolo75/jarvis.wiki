@@ -1,7 +1,7 @@
 # Usage Examples
 
 ## Voice appointment
-*Requires: Voice sub-agent + Google Calendar*
+*Requires: Voice + Google Calendar*
 
 Send a Telegram voice message:
 > 🎙️ *"Add a meeting with Marco on Friday at 3pm"*
@@ -13,14 +13,14 @@ DRADIS transcribes the audio via Groq Whisper, interprets the request, creates t
 ## Weather query
 > *"What's the weather in Milan tomorrow?"*
 
-DRADIS calls the Weather sub-agent (Open-Meteo, no API key needed) and replies with current conditions and a multi-day forecast including temperature, rain probability, wind, and UV index.
+DRADIS calls the Weather tool (Open-Meteo, no API key needed) and replies with current conditions and a multi-day forecast including temperature, rain probability, wind, and UV index.
 
 ---
 
 ## Web search
 > *"What are the latest Home Assistant announcements?"*
 
-DRADIS routes the request to the Web Search sub-agent (Tavily), retrieves up to 5 results, and sends a concise summarised answer.
+DRADIS calls the Web Search tool (Tavily), retrieves up to 5 results, and sends a concise summarised answer.
 
 ---
 
@@ -98,7 +98,7 @@ Every morning DRADIS sends a Telegram message with your Google Calendar events f
 | Cron | `0 8 * * *` |
 | Instructions | `Fetch today's calendar events and send a tidy summary to Telegram.` |
 
-*Requires: Google Calendar sub-agent enabled.*
+*Requires: Google Calendar enabled.*
 
 ---
 
@@ -111,7 +111,7 @@ Every weekday morning DRADIS searches the web for the latest tech news and deliv
 | Cron | `0 7 * * 1-5` |
 | Instructions | `Search for today's top technology news and send a short summary to Telegram.` |
 
-*Requires: Web Search sub-agent enabled.*
+*Requires: Web Search enabled.*
 
 ---
 
@@ -124,7 +124,7 @@ Every weekday morning DRADIS checks unread emails and sends a summary to Telegra
 | Cron | `0 8 * * 1-5` |
 | Instructions | `Check unread emails and send a brief summary of each (sender, subject, key points) to Telegram.` |
 
-*Requires: Gmail sub-agent enabled.*
+*Requires: Gmail enabled.*
 
 ---
 
@@ -137,7 +137,7 @@ Every 12 hours DRADIS scans recent emails for deadlines or appointments and crea
 | Cron | `0 */12 * * *` |
 | Instructions | `Read all emails received in the last 12 hours, including those with no subject. Ignore any automated notifications sent by Google Calendar itself. For each email that mentions a deadline, meeting, appointment, or event with a specific date and time, create the corresponding event in Google Calendar. Do not send any summary to Telegram — just create the events silently.` |
 
-*Requires: Gmail sub-agent and Google Calendar sub-agent both enabled.*
+*Requires: Gmail and Google Calendar both enabled.*
 
 ---
 
@@ -150,7 +150,7 @@ Every morning DRADIS fetches the Terminal Aerodrome Forecast (TAF) for a configu
 | Cron | `0 6 * * *` |
 | Instructions | `Fetch the latest TAF for airport ICAO code LIRN (replace with your airport). Search the web for "TAF LIRN site:aviationweather.gov" or use https://aviationweather.gov/api/data/taf?ids=LIRN&format=json to get the raw forecast. Decode the TAF and send a clear plain-language summary to Telegram: validity period, wind (direction and speed in knots), visibility, significant weather (rain, thunderstorms, fog, snow), and cloud layers (few/scattered/broken/overcast). Highlight any conditions below VFR minimums (visibility < 5 km or ceiling < 1 500 ft).` |
 
-*Requires: Web Search sub-agent enabled.*
+*Requires: Web Search enabled.*
 *Replace `LIRN` with the ICAO code of your airport (e.g. `EGLL` for London Heathrow, `KJFK` for New York JFK, `LFPG` for Paris CDG).*
 
 ---
@@ -164,4 +164,4 @@ Every morning DRADIS fetches the Terminal Aerodrome Forecast (TAF) for a configu
 
 > *"Mark task 2 as done"* → Marks the task as completed.
 
-*Requires: Google Tasks sub-agent enabled.*
+*Requires: Google Tasks enabled.*
