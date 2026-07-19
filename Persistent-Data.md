@@ -29,6 +29,7 @@ To give DRADIS persistent knowledge about the user (name, preferences, language,
 
 Replies carry no agent/tool footer in v3. When **Log token usage** is enabled (Settings → DRADIS), each chat and task reply ends with an italic token line:
 
-- `🔢 in 2450 · out 180` — input/output tokens for that turn (summed across all tool rounds)
+- `🔢 in 2450 · out 180` — input/output tokens for that turn (summed across all tool rounds) — when **Log token usage** is on
+- `🔧 web_search, get_weather` — the tools DRADIS called that turn (deduped) — when **Log tools used** is on
 
-When the toggle is off, no footer is shown.
+Both toggles are independent; when both are on the two lines stack. When both are off, no footer is shown.
