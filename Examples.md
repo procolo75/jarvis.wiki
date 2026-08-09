@@ -33,26 +33,32 @@ DRADIS calls `read_url` directly via Jina Reader. The page content is fetched (m
 
 ## Lightning alert *(live monitor — no cron, no LLM, no token cost)*
 
-DRADIS opens a persistent MQTT connection and listens for lightning strike data in real time. Each strike within the configured radius feeds a 60-minute sliding window buffer. Trajectory analysis (linear regression over 5-min windows) classifies the storm and adapts alert frequency automatically — no polling, no cron, no LLM.
+DRADIS keeps a persistent MQTT connection to Blitzortung and listens for lightning strike data in real time. Every 2 minutes the last 15 minutes of strikes are reduced to three stable observables — how close the storm body is, how active it is, and how fast the strike field is closing in — which drive a three-level threat state machine. No polling of an API, no cron, no LLM.
 
-Alerts are sent only when the storm is **approaching** or **moving away**. A stationary storm or insufficient data produces no notification.
+Alerts fire **only on level change** (🟡 WATCH → 🔴 WARNING → ✅ CLEAR), plus a 10-minute re-alert while the warning is active. See [Live-Monitors](Live-Monitors) for the full algorithm and the sensitivity presets.
 
 | Field | Value |
 |-------|-------|
 | Type | ⚡ Lightning alert |
 | Location | Bacoli (auto-resolves to lat/lon) |
 | Radius | 50 km |
+| Sensitivity | 🟠 Media |
 | Language | 🇬🇧 English |
 
-Sample alert (AVVICINAMENTO — storm approaching):
+Sample alert (WARNING — storm approaching):
 ```
-⚡ Lightning detected — Bacoli
-📍 Distance: 28.3 km to NW (315°)
-🔴 Approaching at ~42 km/h
-⏱ Estimated arrival: 40 min
-⚡ Increasing intensity
-🔕 Next update in 5 min
+🔴 Storm WARNING — Bacoli
+📍 Approaching: 12.4 km to NW (315°)
+🚀 ~42 km/h — estimated arrival: 18 min
+🔢 Strikes (last 15 min): 76
 🕐 14:32
+```
+
+Sample alert (all clear):
+```
+✅ Storm threat cleared — Bacoli
+🔇 Remaining activity 62 km away, moving off
+🕐 15:10
 ```
 
 No API key required. Reconnects automatically on disconnect. Configure in Web UI → **Live Monitors** → `+`.

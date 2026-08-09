@@ -11,4 +11,7 @@
 - [[HA Monitors|HA-Monitors]]
 - [[Web UI|Web-UI]]
 - [[Telegram Commands|Telegram-Commands]]
+- [[Examples]]
+- [[Persistent Data|Persistent-Data]]
 - [[Troubleshooting]]
+- [[CHANGELOG]]
