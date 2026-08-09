@@ -1,5 +1,9 @@
 # CHANGELOG
 
+## [3.2.1] - 2026-08-09
+
+- **Fix — Football Betting monitor kept running after being disabled**: unchecking *Enabled* and saving still reported the monitor as **running** (`started poll=300s` in the log). `FootballMonitorManager.reload` started every football monitor regardless of the `enabled` flag; the per-poll `_enabled` guard meant no API quota was burned, but the task ran to no purpose and the status was misleading. `reload` now skips disabled monitors (matching the lightning manager), so they are stopped/removed and report **stopped**. Seismic monitors intentionally keep running when disabled ("logging only" mode) and are unchanged.
+
 ## [3.2.0] - 2026-08-09
 
 - **Fix — HA monitor (LLM mode) claimed actions it never performed**: an HA monitor firing in LLM mode would report it had done something (e.g. *"I added a task to check the sensor"*) but the task never appeared in Google Tasks. Root cause: the monitor's LLM callback ran DRADIS with `selected=[]`, which resolves to **no tools at all**, so DRADIS had no way to act and simply hallucinated success.
