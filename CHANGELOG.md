@@ -1,5 +1,35 @@
 # CHANGELOG
 
+## [5.0.2] - 2026-11-01
+
+- **Change — one-time move code removed.** It had done its job and is no longer shipped.
+
+## [5.0.1] - 2026-11-01
+
+**A new icon, and the integration finally has one.** The old image still carried the old name inside
+the drawing, so the rename could not reach it.
+
+- **Change — new ring icon** for the add-on and the Web UI header, with no text in it.
+- **Feat — the Home Assistant integration has its own icon** (`brand/`, read by HA 2026.3 or newer).
+  Integration version 1.0.1: the add-on copies it on start, then HA must be restarted.
+- **Docs — `icon.svg` is the source drawing**, flat fills on two levels, also printable in 3D.
+
+## [5.0.0] - 2026-11-01
+
+**A new name: JARVIS.** Add-on, Web UI, messages, voice, Home Assistant integration, repository and
+wiki all carry it. The tools, the settings and the way it behaves stay as they were. Past entries of
+this changelog use the new name too.
+
+**Breaking:** the add-on slug is now `jarvis`, so Home Assistant sees a new add-on with empty data. If
+you installed it before this version, install JARVIS from the store, enter your API keys and settings
+again, then uninstall the old one. Stop the old one first: two instances on one Telegram bot conflict.
+
+- **Change — new identifiers.** `/data/jarvis_settings.json`, integration domain `jarvis`,
+  `conversation.jarvis`, `http://local-jarvis:8099`, Google Drive folder `JARVIS Backup`.
+- **Fix — the integration's JSON files were never in the repository.** `.gitignore` drops every
+  `*.json`, so `manifest.json`, `strings.json` and the translations existed only on the local share,
+  and an add-on installed from GitHub could not copy a working integration. They are tracked now.
+
 ## [4.17.3] - 2026-10-24
 
 **Switching a live monitor's voice off now takes effect.** Rain, storm, hail and football monitors are
@@ -25,7 +55,7 @@ out. A task's answer is the one you reply to.
 
 ## [4.17.1] - 2026-10-24
 
-**You can reply to what DRADIS sends on its own.** A scheduled task's answer, a monitor report or a
+**You can reply to what JARVIS sends on its own.** A scheduled task's answer, a monitor report or a
 live alert reached Telegram but never the conversation history, so "and tomorrow?" after the
 weather report went to a model that had never seen the report.
 
@@ -51,7 +81,7 @@ reset at 00:00 UTC. Context windows are still per model (24K to 256K).
   of a turn as a side effect: without it one `read_url` page could fill a 128K window and spend a
   third of the free day.
 - **New — Providers panel.** Tokens/min and max tokens/request per provider, with *Test connection*
-  (for Cloudflare: account id and token together). `run_dradis` applies the primary's limits and,
+  (for Cloudflare: account id and token together). `run_jarvis` applies the primary's limits and,
   if the fallback sits elsewhere, the fallback's — one global figure was wrong as soon as the two
   were on different keys. **Breaking:** the global *Provider tokens per minute* is gone; a non-zero
   `tpm_limit` is moved once, at startup, to the primary provider — or to the fallback when the primary is
@@ -105,37 +135,37 @@ question ten seconds after the first "needed" 6437 tokens on top of 3774 already
   teaches the other; a task with its own tools learns its own cost on its first run. A new task or
   monitor name changes the tool set, and the next request goes back to the full estimate once.
 - **Fix — a long announcement no longer leaves the satellite blinking.** Home Assistant answers
-  `assist_satellite.announce` (and `tts.speak`) only when the speech has been read. DRADIS waited
+  `assist_satellite.announce` (and `tts.speak`) only when the speech has been read. JARVIS waited
   15 s: a to-do list read aloud outlasted it, the call was dropped mid-speech, HA cancelled the
   announcement and the satellite stayed in its announcing state. The speaking call now waits up to
   3 minutes, and a failure is logged with its type (`ReadTimeout` had an empty message, so the log
   said only "cannot speak:").
 - **Fix — an announcement waits for the satellite to finish its reply.** A voice-started task that
-  finished ~2 s after DRADIS said "started" was announced while the satellite was still speaking that
+  finished ~2 s after JARVIS said "started" was announced while the satellite was still speaking that
   reply; the two overlapped and the ring stayed lit. `speaker.speak` now waits (up to 60 s) for the
   `assist_satellite` entity to be `idle` before announcing, then speaks anyway.
-- **Tip:** *Settings → DRADIS → Max completion tokens* 1024 instead of 2048 halves the reserve each
+- **Tip:** *Settings → JARVIS → Max completion tokens* 1024 instead of 2048 halves the reserve each
   request holds for its reply; spoken answers are 50–200 tokens.
 
 ## [4.16.1] - 2026-10-14
 
-**DRADIS on your voice assistant — as in the Telegram chat.** DRADIS is now the conversation agent
+**JARVIS on your voice assistant — as in the Telegram chat.** JARVIS is now the conversation agent
 of Home Assistant's voice pipeline (HA Assist), for any Assist voice assistant. Home commands stay
 with Home Assistant: with *Prefer handling commands locally* on, HA switches "the living room light"
 itself — instantly, with its own names and aliases — and everything it does not understand reaches
-DRADIS with the same model, the same tools and the **same conversation history** as the chat. Ask
+JARVIS with the same model, the same tools and the **same conversation history** as the chat. Ask
 aloud, follow up on Telegram, or the other way round. Full guide: wiki page *HA Assist*.
 
 **Setup — update the add-on (a rebuild does not apply the new permissions), restart Home Assistant,
-then *Add integration → DRADIS* with the URL and token from Settings → 🎙️ HA Assist, and pick DRADIS
+then *Add integration → JARVIS* with the URL and token from Settings → 🎙️ HA Assist, and pick JARVIS
 as the assistant's conversation agent.**
 
 ### HA Assist
-- **Feat — DRADIS as a conversation agent.** A small Home Assistant integration
-  (`ha_integration/dradis`: config flow + conversation entity) ships with the add-on, which copies it
+- **Feat — JARVIS as a conversation agent.** A small Home Assistant integration
+  (`ha_integration/jarvis`: config flow + conversation entity) ships with the add-on, which copies it
   into `custom_components` and tells you on Telegram to restart HA. HA calls `POST /api/assist`
   (Bearer token, `/data/assist_token`). The add-on also announces itself through the Supervisor;
-  when *Discovered: DRADIS* appears, confirming it fills URL and token in.
+  when *Discovered: JARVIS* appears, confirming it fills URL and token in.
 - **The same chat, not a copy.** The Telegram turn is now `state.chat_turn()`, used by both doors:
   history read and written in one place, all tools, fallback and tool-failure handling unchanged.
 - **Direct commands, no model.** `/rain`, `/storm` and `/stations` answer on their words, before any
@@ -145,7 +175,7 @@ as the assistant's conversation agent.**
   *misura/e*, *stazione/i*, *sensore/i* → `/stations` (at the place after *a/ad/di/in/presso/vicino a*,
   else at your position). A monitor's name in the sentence narrows to it; otherwise every monitor of
   the kind answers in turn (the spoken stand-in for the Telegram keyboard).
-- **DRADIS commands — the Telegram menu as tools,** by voice and in the chat (`bot/control.py`,
+- **JARVIS commands — the Telegram menu as tools,** by voice and in the chat (`bot/control.py`,
   switch in the panel, token cost shown): `run_task`, `run_monitor` (scheduled monitors),
   `radar_now`, `set_enabled` (tasks, scheduled monitors, Car Mode) and `station_readings` (with
   MeteoHub on). Every name is an **enum of what is configured**: the model cannot invent one or add
@@ -171,13 +201,13 @@ as the assistant's conversation agent.**
 - **Optional copy to Telegram** (off by default): "🎙️ question", the answer with the chat's
   token/tool footer, radar pictures and notices. A model failure is always reported to Telegram;
   the speaker hears one sentence.
-- **Panel 🎙️ HA Assist:** enable, copy to Telegram, DRADIS commands (+ cost), default speaker and
+- **Panel 🎙️ HA Assist:** enable, copy to Telegram, JARVIS commands (+ cost), default speaker and
   TTS engine (from HA), speaker test, status, test question, URL and token (ingress only).
 - New routes: `/api/assist`, `/api/assist/status`, `/api/assist/test`, `/api/assist/token`,
   `/api/assist/entities`, `/api/assist/speak-test`, `/api/assist/control-cost`. New settings:
   `assist_enabled`, `assist_mirror_telegram`, `assist_speaker_entity`, `assist_tts_entity`,
   `control_tools_enabled`; per live monitor `speak_alerts`, `speak_quiet_start`, `speak_quiet_end`.
-  `config.yaml`: `homeassistant_api`, `hassio_api`, `discovery: [dradis]`, map
+  `config.yaml`: `homeassistant_api`, `hassio_api`, `discovery: [jarvis]`, map
   `homeassistant_config`.
 
 ### Removed
@@ -195,13 +225,13 @@ as the assistant's conversation agent.**
 
 ## [4.15.0] - 2026-10-14
 
-**DRADIS can now act on your home, through Home Assistant's own MCP server.** Until now DRADIS only
+**JARVIS can now act on your home, through Home Assistant's own MCP server.** Until now JARVIS only
 *read* Home Assistant (MQTT statestream for HA Monitors). HA 2026.10 serves the Model Context Protocol
-from *Settings → System → AI*, and DRADIS now uses it: "turn on the studio light" in Telegram is a
+from *Settings → System → AI*, and JARVIS now uses it: "turn on the studio light" in Telegram is a
 `HassTurnOn` call, in chat, in a task or in an HA monitor in LLM mode. This is the first half of putting
-DRADIS in the voice pipeline.
+JARVIS in the voice pipeline.
 
-- **Feat — 🏠 HA Control (MCP)** tool panel. Enable it, press *Test connection*, tick the tools DRADIS
+- **Feat — 🏠 HA Control (MCP)** tool panel. Enable it, press *Test connection*, tick the tools JARVIS
   may use, save. On the HA side: turn the MCP server on in *Settings → System → AI*, and choose the
   entities in *Settings → Voice assistants → Expose* — only exposed entities are reachable.
 - **No token to create.** The add-on now declares `homeassistant_api` and reaches HA through the
@@ -217,7 +247,7 @@ DRADIS in the voice pipeline.
   are raised as `ToolError`, so the ⚠️ tool-failure notice reaches you instead of a confident "done".
 - New: `tools/ha_mcp.py` — a ~190-line JSON-RPC client over httpx (HA's endpoint is stateless and
   answers plain JSON; no `mcp` SDK). The tool list is cached and re-read at startup, on settings save
-  and on *Test connection*; if HA is unreachable DRADIS starts without HA tools. `/info` shows the
+  and on *Test connection*; if HA is unreachable JARVIS starts without HA tools. `/info` shows the
   status. Settings: `ha_mcp_enabled`, `ha_mcp_api_id`, `ha_mcp_url`, `ha_mcp_token`, `ha_mcp_allowed`,
   `ha_instructions`. Route: `POST /api/ha-mcp/test`.
 
@@ -256,7 +286,7 @@ made the position marker get read as a heading.
 
 ## [4.13.0] - 2026-09-24
 
-**Weather Charts now offers exactly the ten models meteo-benchmark verifies.** A chart only helps if you know which line to trust, and [meteo-benchmark](https://github.com/procolo75/meteo-benchmark) scores models against Italian METARs. Until now three of the six models DRADIS plotted were ones the benchmark never measured.
+**Weather Charts now offers exactly the ten models meteo-benchmark verifies.** A chart only helps if you know which line to trust, and [meteo-benchmark](https://github.com/procolo75/meteo-benchmark) scores models against Italian METARs. Until now three of the six models JARVIS plotted were ones the benchmark never measured.
 
 - **Feat — the model list is the benchmark's list:** ECMWF IFS 0.25°, ECMWF IFS 9 km, ECMWF AIFS, DWD ICON seamless, ItaliaMeteo ICON-2I, NOAA GFS seamless, NOAA AIGFS, Météo-France seamless, UK Met Office seamless, GEM Canada seamless. The model key is now the Open-Meteo id itself.
 - **Removed — `icon_eu`, `gfs_global` and `meteofrance_arpege_europe`.** Their families stay, as the seamless models the benchmark scores. A seamless model blends the centre's regional and global runs.
@@ -293,11 +323,11 @@ Tests: 3 new in `test_seismic_report.py`. INGV is stubbed, and every bin in both
 - **Feat — `/stations`, and `/stations <place>`.** What the ground stations around you are measuring right now: temperature, humidity, pressure, wind, peak gust, river level, and the state of every rain gauge in range. **No LLM, so no tokens** — the same class of command as `/rain` and `/storm`. With no argument it uses the live position, with the 0 / 1 / N ladder `/rain` already uses for monitors.
 - **Composed by QUANTITY, not by station, and that is the whole design.** Most stations are rain gauges and nothing else: 11 of 11 within 25 km of Bacoli report rain and 2 report wind. The obvious readout — the nearest N stations, each with what it has — gives five identical `0.0 mm` lines for Rome and shows no wind, humidity or pressure at all, because those stations are further out and never make the top eight. So each line takes the nearest station that **measures its own quantity**, and carries its own station, its own distance and its own age. A quantity nothing measures produces no line, never a blank one.
 - **Feat — every quantity carries its own timestamp.** `GaugeReading` held one `observed_at`, taken from the rainfall series. The gust is an hourly **maximum** published hourly while the rain arrives every ten minutes, so one age per station misdates one of them on any readout printing both. New `Measurement` (value, `observed_at`, `window_min`); `mmh`, `gust_kmh`, `temp_c` and `observed_at` survive as derived properties, so `rain_front` is untouched and its tests needed no change beyond the fixture that builds a reading by hand.
-- **Feat — six more quantities read: humidity, pressure, wind speed and direction, river level.** 1089 river gauges nationally, in 19 regions, all fresh — median age 35 min. DRADIS had nothing hydrological.
+- **Feat — six more quantities read: humidity, pressure, wind speed and direction, river level.** 1089 river gauges nationally, in 19 regions, all fresh — median age 35 min. JARVIS had nothing hydrological.
 - **Feat — `Station search radius` in the MeteoHub panel.** The right value is a property of where you are: Bologna has a full weather station at 1 km, Bari needs 55 for a barometer. Every printed value names the distance it came from, so a wider radius fills gaps instead of hiding them. It does not affect the monitors, which have their own alert disc.
 - **Fix — the cache key now includes the products and the window.** The monitor asks for three quantities over 90 minutes and a readout for nine over 180; one shared entry would have served whichever asked second a silently incomplete answer — a station with no wind because the cached reply never asked for any.
 - **Fix — `/stations Bari` resolved to Barinas, Venezuela.** `geocode` picks the most populous match worldwide, which is right for a forecast and wrong when the data is Italian: Barinas has more inhabitants than Bari. The shared helper is left alone and the country is hinted for this command only, falling back to the plain lookup so a genuinely foreign place still resolves and is told there are no stations there.
-- **Fix — pressure was unreadable in Car Mode.** "hPa" is spoken "acca pi a". `/stations` is the first thing in DRADIS that prints a pressure, so `car_mode` had nowhere to learn the word until now.
+- **Fix — pressure was unreadable in Car Mode.** "hPa" is spoken "acca pi a". `/stations` is the first thing in JARVIS that prints a pressure, so `car_mode` had nowhere to learn the word until now.
 
 **Snow depth is read and deliberately not printed.** Measured nationally on 13 September: 191 series, **83 above 5 cm** — 4.30 at Barco in the Emilia-Romagna lowland, 1.13 in central Turin, several swinging between -0.02 and +0.47 within three hours. The negative depths show the sensors are unreferenced, and nothing in the response says whether a network publishes metres, as the descriptor claims, or centimetres — at 4.3 cm and 1.13 cm those same numbers are ordinary out-of-season noise. There is no way to separate a real 40 cm in January from a drifting sensor in September, and a line that is wrong most of the year is not a reading. The same conclusion v4.8.2 reached about a badge that was amber most of the year.
 
@@ -322,7 +352,7 @@ Nothing to reconfigure; no behaviour changed outside the form.
 
 **`rain_front` has always had exactly one witness, and it does not measure rain.** The DPC composite infers rainfall from reflectivity, publishes about ten minutes late, and the module has been apologising for it in prose for four releases: `_fmt_ring` attaches *"a queste intensità può evaporare prima di toccare terra"* whenever the peak is below drizzle, and `_is_overhead` refuses to claim *"sei sotto la pioggia"* without a measurement — a measurement that did not exist, because the only instrument in the tree was the radar again.
 
-**[MeteoHub](https://meteohub.agenziaitaliameteo.it/) (Agenzia ItaliaMeteo) republishes the Italian ground-station networks: about 5000 stations, ten-minute cadence, `/api/observations` public with no account and no token.** Those are rain gauges. They are the first thing in DRADIS that measures rain instead of deducing it, and every alert now says what the nearest one actually caught.
+**[MeteoHub](https://meteohub.agenziaitaliameteo.it/) (Agenzia ItaliaMeteo) republishes the Italian ground-station networks: about 5000 stations, ten-minute cadence, `/api/observations` public with no account and no token.** Those are rain gauges. They are the first thing in JARVIS that measures rain instead of deducing it, and every alert now says what the nearest one actually caught.
 
 **It decides nothing, and that is the design rather than a limitation of it.** Three reasons, each sufficient alone: the gauge is as late as the radar or later — the publication lag measured across six cities runs from 12 minutes (`sir-toscana`) to over two hours (`dpcn-puglia`), always arriving after the decision is due; a station that has stopped transmitting returns exactly what a station standing in the dry returns, which is fewer rows and no error; and zero millimetres seven kilometres away says nothing about a cell at three. So the reading is printed beside the radar's estimate and never consulted. When the two disagree you see both.
 
@@ -350,7 +380,7 @@ Tests: 671 (was 636) — 35 new. `test_gauges_core.py` (18, and it runs without 
 **pretemp.it is the same failure with the numbers the other way round, and the prose check is blind to it by construction.** Its home page comes back as 3 626 characters of well-formed Italian, prose share **0.71**, so nothing about it looks broken — and none of the three `/previsioni/NNNN` links that *are* in its HTML survive readability. That page is not the thing to read; it is the way to find it, and what it owed the model was four lines. There is no way round it either: `/previsioni` answers 204, `/previsioni/oggi`, `/latest`, `/ultima`, `/feed` and `/sitemap.xml` all answer 404, and the forecast's id changes every day.
 
 - **Feat — `read_url` takes an optional `links` argument.** Given one, it returns the page's links whose label or address contains that string — one `- label — address` per line — instead of the page's content; the model then calls `read_url` again on the address it picked. `links=""` returns every link. A call without `links` is unchanged in every respect: same readability pass, same prose check, same 12 000-character cap, same single fetch.
-- **Filtered rather than appended, and the difference is the whole feature.** Appending every link to every page read needs no new argument and no instruction for the model to follow — and costs ~1 800 tokens on *every* `read_url` in DRADIS, chat included. On this task it is the difference between ~5 500 tokens in the minute and ~11 900: past Groq's 8 000 ceiling, which means a 429 or `_trim_to_window` quietly dropping the index page. Filtering the list at the source costs ~230 tokens for the round that finds the link, and ~30 tokens of schema for everyone else.
+- **Filtered rather than appended, and the difference is the whole feature.** Appending every link to every page read needs no new argument and no instruction for the model to follow — and costs ~1 800 tokens on *every* `read_url` in JARVIS, chat included. On this task it is the difference between ~5 500 tokens in the minute and ~11 900: past Groq's 8 000 ceiling, which means a 429 or `_trim_to_window` quietly dropping the index page. Filtering the list at the source costs ~230 tokens for the round that finds the link, and ~30 tokens of schema for everyone else.
 - **`core.format_links`, next to `clean_page` and `prose_chars`,** because it is the same kind of thing: what a page owes a model, and what it does not. Deduplicated by address keeping the **longest** label — pretemp.it lists the current forecast three times and only one of the three labels says *Ultima previsione*, so the shortest would have left the model choosing between "Previsione" and "Previsione". Capped at 30 links and 120 characters of label. A filter that matches nothing returns a sentence naming what was searched and how many links the page has, never an empty string: an empty result is what taught a model, in the v4.5.1 diagnosis, to call the tool again with invented arguments.
 - **Fix — an unlabelled link is still a link.** Found by the tests, before it shipped: keeping the longest label by comparing lengths alone silently dropped every anchor whose label is empty — icons, logos, image links — because nothing is longer than nothing. Membership decides now, length only breaks ties.
 
@@ -383,7 +413,7 @@ Tests: 688 (was 671 in an environment where 4 unrelated errors pre-exist) — 17
 **The same mistake was found and fixed once already, one line higher up.** v4.1.1 taught the button *labels* to resolve the position name — `_live_monitor_detail`, with a regression test asserting `"Roma"` must not appear — and v4.8.0 taught every *alert* to print the origin it measured from. The detail card sitting between those two was never touched by either, and went on contradicting both.
 
 - **Fix — the card names the origin, not the fallback.** The `📍 Roma` line is replaced by the origin block `/rain` and `/storm` already print: the position it follows, the coordinates, a tappable map link, and the age, accuracy and motion of the fix. `📍 Origine: posizione «Cellulare di Procolo»`. A monitor on fixed coordinates is unchanged in substance and now says so explicitly — `📍 Origine: coordinate fisse — Roma` — and one whose position has never reported is headed `📍 Origine: ripiego — nessun dato da «…»` rather than presented as the phone. One function now serves the card and the snapshot, which is what stops the wording drifting apart a third time.
-- **Feat — the fix is dated by the clock, not only by its age.** `fix di 3 min fa (17:44)`, in the timezone configured in DRADIS and never the container's UTC. "Di 3 min fa" read at 17:47 and read again at 21:10 are the same three words about two different fixes, and a status card is the thing you open hours later. The clock reaches `/rain` and `/storm` too, for the same reason.
+- **Feat — the fix is dated by the clock, not only by its age.** `fix di 3 min fa (17:44)`, in the timezone configured in JARVIS and never the container's UTC. "Di 3 min fa" read at 17:47 and read again at 21:10 are the same three words about two different fixes, and a status card is the thing you open hours later. The clock reaches `/rain` and `/storm` too, for the same reason.
 - **Feat — the card works for a monitor that is switched off.** `describe_origin_config` reads the origin from a monitor's saved configuration rather than from a running instance, which a disabled monitor does not have — and `/monitors` lists disabled monitors on purpose. It resolves the same chain the running monitor does, so the two can never disagree.
 - **Fix — a rain front monitor was presented as a storm one.** The branch was hardcoded `🌩️` and *"1 cessato per temporale"* for both types. Now `🌧️` and *"per pioggia"* where that is what it is.
 
@@ -535,7 +565,7 @@ fallback → qwen/qwen3.6-27b (groq) → 413 — Limit 8000, Requested 8081
 
 - **Fix — `read_url` returns the page instead of the menu.** Image tags are dropped always. Then the extraction is checked rather than trusted: `prose_chars(page) / len(page)` measures how much of what came back is words rather than addresses, and below `MIN_PROSE_SHARE` (0.30) the page is read again with `X-Respond-With: text` and the richer reading wins. Measured across five reads — the school archive scores 0.22 and its monthly view 0.23, an ANSA index 0.36, a Wikipedia article 0.49, and the same archive in text mode 0.91. On the page that started this: 11 615 characters with no headlines become 4 801 with all eighteen. The second read costs one HTTP request and no model tokens; a model reasoning over a navigation bar costs the turn.
 - **Fix — the context-window table said 8 192 where the model holds 131 072.** `gpt-oss`, `llama-3.1-8b`, `llama-3.3-70b` and `qwen` were all listed at the size of Groq's free *minute* rather than their own window. Since `ceiling_for()` is `min(window, TPM)`, nothing changes on the free tier — and **paying for a larger plan would have changed nothing either**, which is the point.
-- **Feat — the per-minute ceiling is a setting.** **Settings → DRADIS → Provider tokens per minute**, default `0` = whatever DRADIS knows (8000 for Groq, uncapped elsewhere). It is a plan, not a property of the model, and moving off the free tier should be a number to change rather than a release to wait for.
+- **Feat — the per-minute ceiling is a setting.** **Settings → JARVIS → Provider tokens per minute**, default `0` = whatever JARVIS knows (8000 for Groq, uncapped elsewhere). It is a plan, not a property of the model, and moving off the free tier should be a number to change rather than a release to wait for.
 - **Fix — the estimate is honest, and then it learns.** 2.2 characters per token, the worst ratio measured rather than the average. Tool schemas are counted for the first time — `_BUDGET_HEADROOM` was standing in for them at a flat 512 tokens, which a handful of Google schemas already exceeded, and it is back to 192 covering only the framing it was meant to. `estimate_request_tokens()` is now the one function the pacer, the trimmer and the tool-result sizer all price with. And `calibrate()` closes the loop: `usage.prompt_tokens` is the provider stating what it billed for a payload we had already priced, so an under-count is corrected — upward, per provider, clamped at 2× — after one round rather than after one refusal.
 - **Fix — a 413 is a measurement, not a rate limit.** `request_too_large()` reads `Limit 8000, Requested 8081` out of Groq's refusal. Before sending, `_fit_to_hard_limit()` shrinks anything larger than the whole minute; after a refusal the stated figures feed the calibration and the request is cut against the limit the provider named and sent again. `retry_after_seconds()` no longer claims these — waiting cannot make a request smaller.
 - **Fix — the final round carries no tool call, in the history either.** `flatten_tool_transcript()` rewrites the assistant/tool pairs as plain prose and ends with an instruction to answer. There is no tool session left for gpt-oss to continue. If the provider refuses anyway, that one round is retried on the same model at temperature 0 with a blunter instruction, instead of handing the whole turn — context, page and all — to the fallback.
@@ -558,8 +588,8 @@ Tests: 541 (was 501). `test_token_budget.py` +30, `test_tool_errors.py` +10, inc
 Underneath both: nothing in the runtime knew what a budget was. `context_window_for()` had existed since v3.0.0 and its only caller in the whole repo was a log line.
 
 - **Fix — `read_url` checks the status code.** A non-2xx from Jina Reader now raises `ToolError` naming the status and the URL, instead of returning the error body as page text. The URL is also `quote()`d (it was concatenated raw, so a `#` or a space broke the fetch), and the source cap moved from 8 000 to 12 000 characters because the real trim now happens where the model window is known.
-- **Fix — `temperature` is set, default `0.2`.** The number of tool rounds a prompt costs is now the same on every run, which turns an intermittent failure into a reproducible one. Configurable under **Settings → DRADIS**.
-- **Feat — Max tool rounds, default `3`** (was a hardcoded 6, allowing 7 API calls per turn). `run_dradis` never passed the limit, so every task carried the worst case. Three is enough to fetch, react and reply.
+- **Fix — `temperature` is set, default `0.2`.** The number of tool rounds a prompt costs is now the same on every run, which turns an intermittent failure into a reproducible one. Configurable under **Settings → JARVIS**.
+- **Feat — Max tool rounds, default `3`** (was a hardcoded 6, allowing 7 API calls per turn). `run_jarvis` never passed the limit, so every task carried the worst case. Three is enough to fetch, react and reply.
 - **Feat — the runtime budgets tool results.** `estimate_tokens()` and `fit_tool_result()` trim each result to what is left of the model's window *and* of the minute's token budget, appending `[… content truncated to fit the model budget …]`. The marker is not decoration: a model handed a silently halved page summarises the half as though it were the whole. No new dependency — `tiktoken` would add weight and still be wrong for gpt-oss, and the estimate only has to err upward.
 - **Feat — requests are paced against a rolling TPM budget.** A per-provider 60-second token bucket, fed by the `usage` already being read. If the next call would not fit, the runtime waits for the budget to free instead of being refused; scheduled tasks can afford seconds, not failures. Keyed by provider because the ceiling belongs to the API key.
 - **Fix — a rate-limited call is retried once.** `retry_after_seconds()` reads the `retry-after` header or the figure Groq puts in the message ("try again in 1.52s") and waits it out. The fallback waits too when it sits on the provider that just refused: it was firing the identical payload a heartbeat later and failing identically, so a two-second problem was reported as "both models failed".
@@ -631,7 +661,7 @@ Tests: 422 (was 410 with every dependency installed; the 381 quoted in 4.4.1 was
 - **Fix — the diagnostics are dropped at the source, not filtered afterwards.** `format_caption` takes a `voice` flag. Coordinates, the map link, fix age and accuracy, radar coverage, the open-event state and the "nothing was changed" reassurance are whole LINES that only mean something on a screen; no amount of stripping icons turns them into speech, so they are never generated. It stays a parameter rather than a settings lookup, so `snapshot.py` still imports nothing that opens a socket.
 - **Fix — but never a failure.** Silence and calm must not sound the same. A blind monitor, a switched-off one, a stale feed and a position that no longer exists all keep their line in voice mode. Those are the reason you asked.
 - **Fix — a healthy status is not worth saying.** "Attivo" before every answer is a word you learn to talk over, and then you talk over the one time it says "Spento". Voice mode reports the status only when it is not the expected one — the rule `_format_source_health` already applied to the feed, now applied to the monitor.
-- **Fix — links go whole, label included.** Keeping the label was 4.4.0's design and it was wrong: every link DRADIS sends is a tap target, so alerts ended on a flat *"apri la mappa."* — an instruction the listener cannot follow, which sounds like information and is not. This also clears the seismic alert's two links with no per-monitor plumbing, because a line left holding only an icon is already discarded.
+- **Fix — links go whole, label included.** Keeping the label was 4.4.0's design and it was wrong: every link JARVIS sends is a tap target, so alerts ended on a flat *"apri la mappa."* — an instruction the listener cannot follow, which sounds like information and is not. This also clears the seismic alert's two links with no per-monitor plumbing, because a line left holding only an icon is already discarded.
 - **Fix — coordinates and record ids are dropped wherever they appear.** A net under the change above, not a substitute for it: a monitor added later cannot quietly reintroduce them. Five decimals spoken digit by digit, twice, is the single worst thing on the list. The pair needs a comma and four decimals, so `12.3456 km` survives as a measurement; an id needs three digits, so a `#2` that means something in prose survives while INGV's `#31884` does not.
 - **Fix — removing something from the middle of a list no longer leaves the separator behind.** `14:32 · #31884` became `"14:32,"`, and the thunderstorm monitor's `📍 40.7967, 14.0735 | Forecast 2 days` began on a pipe. Doubles are collapsed and the edges trimmed before the sentence is terminated — in that order, because collapsing whitespace first leaves the gap the removal opened. The pipe now counts as a separator, which also makes a markdown table from the model read as a list rather than a row of "vertical bar".
 
@@ -641,14 +671,14 @@ Tests: 381 (was 367). New in `test_car_mode.py` (9), `test_snapshot.py` (5).
 
 ## [4.4.0] - 2026-08-17
 
-**🚗 Car Mode: alerts a car can actually read out loud.** Every DRADIS message is built to be LOOKED AT — an icon heading each line, `<b>` tags, abbreviated units, `·` and `—` between facts, and for weather a radar chart riding along as a photo. Behind the wheel that format collapses. CarPlay hands the notification to the speech engine, which announces emoji by name ("cloud with lightning and rain"), spells `45°` and `2/4` as symbols, reads a URL character by character, and — when a photo is attached — frequently says nothing beyond "Image". The alert that matters most became the one that could not be heard.
+**🚗 Car Mode: alerts a car can actually read out loud.** Every JARVIS message is built to be LOOKED AT — an icon heading each line, `<b>` tags, abbreviated units, `·` and `—` between facts, and for weather a radar chart riding along as a photo. Behind the wheel that format collapses. CarPlay hands the notification to the speech engine, which announces emoji by name ("cloud with lightning and rain"), spells `45°` and `2/4` as symbols, reads a URL character by character, and — when a photo is attached — frequently says nothing beyond "Image". The alert that matters most became the one that could not be heard.
 
 - **Feat — one deterministic sanitiser, not a rewrite.** New `car_mode.py` turns the finished message into prose: links reduce to their label and lose the href, markup and emoji go, units are spelled out (`km/h` → *chilometri orari*), ratios become words (`Anello 2/4` → *Anello 2 su 4*), and the lines are joined into sentences. No model call, so an urgent alert gains no latency and Car Mode costs nothing per message. It works on the finished string rather than inside each monitor's formatter, which is why it already covers monitors that do not exist yet.
 - **Feat — the compass abbreviation that was unreadable.** `geo.direction_label` returns `O` for *ovest*. Spoken, "a 12 km a O" comes out as "a 12 chilometri a **o**" — the bearing had become the conjunction "or". All eight points are now expanded in both languages. This is the bug that justifies the whole feature: it was invisible on screen and total in the car.
 - **Feat — units are converted longest-first, on purpose.** `km` matched before `km/h` leaves "chilometri/h", which reads worse than the original abbreviation did. The table is an ordered list rather than a dict so the ordering cannot drift, and a test pins it.
 - **Feat — charts are dropped, snapshots keep theirs.** An unsolicited alert sends text alone, because a photo is precisely what a driver cannot use. `/rain` and `/storm` keep the picture: you asked for those, so you are looking at the screen. Their caption is still spoken form — the map link becomes its own label, and the caption is truncated *after* rewriting, not before, so the 1024-character cut is measured on the text actually sent.
 - **Feat — a chart-only report says so instead of vanishing.** Scheduled chart monitors send a picture and no words at all, so there is nothing to rewrite. Sending nothing would have been the one outcome the user could never notice, so Car Mode replaces it with a line naming the report.
-- **Feat — the token footer and the monitor signature are dropped, not sanitised.** "in 1234, out 567" and a trailing "DRADIS, Meteo" after every report are diagnostics competing with the alert for the driver's attention. One check inside `reply_footer` covers both of its callers.
+- **Feat — the token footer and the monitor signature are dropped, not sanitised.** "in 1234, out 567" and a trailing "JARVIS, Meteo" after every report are diagnostics competing with the alert for the driver's attention. One check inside `reply_footer` covers both of its callers.
 - **Fix — Car Mode drops the parse mode, or the send fails.** Sanitising resolves HTML entities back into characters, so a chat answer containing "a < b" — escaped to `&lt;` by `md_to_html` — arrives at Telegram as a literal `<`. Parsed as HTML that is an unclosed tag and the whole message is **rejected**, which would have turned Car Mode into an intermittent silence rather than a formatting change. There is no markup left to parse by then, so `for_car` returns the parse mode alongside the text and every caller unpacks both: getting that half wrong is not a cosmetic mistake, so the API no longer lets you forget it.
 - **Fix — `_send_chunked` could not place a line longer than the Telegram limit.** It only ever cut between lines, so an over-long one was handed to `send_message` whole and rejected. Rare with the original layout; routine in Car Mode, where the entire report IS one line. It now breaks over-long lines on word boundaries first.
 - **Feat — `/car`, and a panel.** `/car` toggles, `/car on` and `/car off` are explicit so a dictated command cannot flip it back by accident. `/info` reports the state and the sidebar dot shows it at a glance. The panel's test button sends a sample alert in Car Mode wording *whatever the toggle is set to* — you use it to decide whether to switch Car Mode on, so it has to work while it is still off.
@@ -676,7 +706,7 @@ Tests: 367 (was 329). New: `test_car_mode.py` (30), `test_car_mode_gate.py` (8).
 - **Refactor — the caption formatter lives beside the data, not in the Telegram layer.** `snapshot.py` imports nothing that opens a socket or needs an API token, so the wording is unit-testable without conjuring python-telegram-bot, the LLM SDKs and `/data/options.json` into existence.
 
 - **Feat — the monitor and its data source are reported separately.** `status()` collapses the two: whenever the poll task is alive it returns the *feed's* state, so an active storm monitor whose Blitzortung subscription had not connected yet came out as 🔴 Stopped. *Active and blind* and *switched off* are opposite instructions to the user and no longer share a badge — the second line names the source only when something is actually wrong with it.
-- **Feat — times follow the configured timezone.** The radar timestamp was formatted with the container's clock, which is UTC, so it silently disagreed with every alert DRADIS sends. The snapshot now carries `tz_name` and formats through it, with a fallback rather than an exception on a bad value.
+- **Feat — times follow the configured timezone.** The radar timestamp was formatted with the container's clock, which is UTC, so it silently disagreed with every alert JARVIS sends. The snapshot now carries `tz_name` and formats through it, with a fallback rather than an exception on a bad value.
 - **Feat — no distance from a coordinate that means nothing.** An early version reported "176 km from the configured location" for monitors following a phone. Those coordinates are dead configuration in that mode — whatever default the monitor was created with — so the line measured from nowhere. v4.1.1 removed exactly that false anchor from `/monitors`; it is not coming back through a diagnostic.
 - **Feat — plainer wording.** "Fotografia: non ha cambiato nulla" said nothing to anyone who had not written it. The footer now states what the command did and did not do: *"Ho solo guardato: nessun avviso inviato, niente cambiato nel monitor"*. A fresh fix reads "appena aggiornato" instead of "0 s fa".
 
@@ -686,7 +716,7 @@ Tests: 329 (was 286). New: `test_snapshot.py` (43).
 
 ## [4.2.0] - 2026-08-16
 
-**New live monitor: 🌧️ Rain front.** DRADIS knew where you were and where the lightning was falling; it did not know where it was raining. The two existing weather monitors read Open-Meteo, which is a *model* — it says what should happen. This one reads a *measurement*.
+**New live monitor: 🌧️ Rain front.** JARVIS knew where you were and where the lightning was falling; it did not know where it was raining. The two existing weather monitors read Open-Meteo, which is a *model* — it says what should happen. This one reads a *measurement*.
 
 - **Feat — the national weather radar as a shared source.** New `live_monitors/radar.py`: a polling client for the Dipartimento della Protezione Civile composite of the 24 national radars. Open Access, **no API key**, and one 1200×1400 GeoTIFF at 1 km covers the whole country, so a second monitor watching a different town costs nothing extra. The feed is a reference-counted singleton that runs only while some monitor needs it. Values arrive as float32 already in mm/h; `-9999` means *outside coverage*, which is never treated as an absence of rain. No new dependencies: Pillow decodes the LZW float32 raster and numpy samples it, and both already ship with matplotlib.
 - **Feat — the encounter is calculated, not inferred.** A radar field has a velocity, which a scatter of discharges does not. `radar_core.field_motion` recovers it by phase correlation between two consecutive rasters, and `cpa` closes the geometry against your own measured velocity: alerts can now say *"ti raggiunge fra 26 min"* or *"ti sfiora: passa a N a 14 km"* — times and distances measured rather than forecast. Where the storm front's CBDR needs a quarter of an hour of bearing history to return a category, this needs two images and returns a number.
@@ -719,7 +749,7 @@ Every monitor watched a point chosen at configuration time. While travelling tha
 
 ### How the position gets in
 
-Over MQTT, like everything else DRADIS reads from Home Assistant — no Supervisor token, no new add-on permission. A `device_tracker` keeps its coordinates in *attributes* and `mqtt_statestream` publishes *states*, so the supported shape is two template sensors whose state **is** the coordinate, included in statestream. The **Positions** panel documents the exact YAML and tests the result. Turning on `publish_attributes` globally would have worked too and is deliberately not what is recommended: it floods the broker with every attribute of every included entity.
+Over MQTT, like everything else JARVIS reads from Home Assistant — no Supervisor token, no new add-on permission. A `device_tracker` keeps its coordinates in *attributes* and `mqtt_statestream` publishes *states*, so the supported shape is two template sensors whose state **is** the coordinate, included in statestream. The **Positions** panel documents the exact YAML and tests the result. Turning on `publish_attributes` globally would have worked too and is deliberately not what is recommended: it floods the broker with every attribute of every included entity.
 
 `publish_timestamps: true` is worth enabling. It publishes `last_updated` next to each value, which is the only way to date the *retained* message received on connect — without it a position from yesterday looks brand new, and no staleness check can catch it.
 
@@ -824,7 +854,7 @@ Both invariants are enforced by tests, including an exhaustive sweep proving no 
 
 - **Feat — strike recording and offline replay.** Enabling **Record strikes** appends every received strike to `/data/lightning_rec/<id>-<date>.ndjson` (daily rotation, 7-day retention). `python -m live_monitors.replay <file> --monitor <id> --compare` replays a real storm through the exact same decision code and prints the alert timeline for all three presets — thresholds can be tuned on real data instead of by waiting for the next storm.
 
-- **Internal — decision logic split into a pure, tested module.** `live_monitors/lightning_core.py` holds the observables, presets and state machine with zero I/O; `live_monitors/lightning.py` keeps MQTT, origin, persistence and formatting. The origin is an abstraction from day one (`Origin`/`StaticOrigin`): distances are derived at evaluation time rather than frozen at ingest, and the MQTT topic set is re-subscribable, so a future position-tracking origin can be added without touching the ingest path or the decision core. This is also the repo's **first test suite** — 25 tests under `tests/`, run with `cd dradis && python -m unittest discover tests`, including direct regressions for both field-observed failures. `aiomqtt` is now pinned to `>=2.0,<3.0` (the code depends on its 2.x message-iterator API).
+- **Internal — decision logic split into a pure, tested module.** `live_monitors/lightning_core.py` holds the observables, presets and state machine with zero I/O; `live_monitors/lightning.py` keeps MQTT, origin, persistence and formatting. The origin is an abstraction from day one (`Origin`/`StaticOrigin`): distances are derived at evaluation time rather than frozen at ingest, and the MQTT topic set is re-subscribable, so a future position-tracking origin can be added without touching the ingest path or the decision core. This is also the repo's **first test suite** — 25 tests under `tests/`, run with `cd jarvis && python -m unittest discover tests`, including direct regressions for both field-observed failures. `aiomqtt` is now pinned to `>=2.0,<3.0` (the code depends on its 2.x message-iterator API).
 
 ## [3.2.1] - 2026-08-09
 
@@ -832,8 +862,8 @@ Both invariants are enforced by tests, including an exhaustive sweep proving no 
 
 ## [3.2.0] - 2026-08-09
 
-- **Fix — HA monitor (LLM mode) claimed actions it never performed**: when an HA monitor fired in LLM mode, DRADIS would report it had done something (e.g. *"I added a task to check the sensor"*) but the task never appeared in Google Tasks. Root cause: the monitor's LLM callback ran DRADIS with `selected=[]` (`bot/scheduler.py`), which `build_tools` resolves to **no tools at all** — so DRADIS had no way to act and simply hallucinated success. The UI, meanwhile, promised "full capabilities (Telegram, email, tasks…)".
-- **Feat — per-HA-monitor tool selection**: each HA monitor now carries its own `tools` list, threaded end-to-end (`HaMonitorPayload.tools` → `HaLiveMonitor.tools` → `_llm(prompt, selected)` → `run_dradis`). The LLM section of the HA monitor panel gains a **Tools** picker mirroring the task editor: *No tools — text alert only* (default), *Selected tools…* (grouped by capability, e.g. only `create_task`), or *All available tools*. Semantics follow `build_tools`: `[]` = none, `["*"]` = all, a list = only those. Default is **no tools** so nothing is added to the prompt unless you opt in — tool schemas cost input tokens on every alert, so selecting only what a monitor needs keeps usage minimal. The alert message is always sent to Telegram regardless of tool selection.
+- **Fix — HA monitor (LLM mode) claimed actions it never performed**: when an HA monitor fired in LLM mode, JARVIS would report it had done something (e.g. *"I added a task to check the sensor"*) but the task never appeared in Google Tasks. Root cause: the monitor's LLM callback ran JARVIS with `selected=[]` (`bot/scheduler.py`), which `build_tools` resolves to **no tools at all** — so JARVIS had no way to act and simply hallucinated success. The UI, meanwhile, promised "full capabilities (Telegram, email, tasks…)".
+- **Feat — per-HA-monitor tool selection**: each HA monitor now carries its own `tools` list, threaded end-to-end (`HaMonitorPayload.tools` → `HaLiveMonitor.tools` → `_llm(prompt, selected)` → `run_jarvis`). The LLM section of the HA monitor panel gains a **Tools** picker mirroring the task editor: *No tools — text alert only* (default), *Selected tools…* (grouped by capability, e.g. only `create_task`), or *All available tools*. Semantics follow `build_tools`: `[]` = none, `["*"]` = all, a list = only those. Default is **no tools** so nothing is added to the prompt unless you opt in — tool schemas cost input tokens on every alert, so selecting only what a monitor needs keeps usage minimal. The alert message is always sent to Telegram regardless of tool selection.
 
 ## [3.1.1] - 2026-07-19
 
@@ -845,18 +875,18 @@ Both invariants are enforced by tests, including an exhaustive sweep proving no 
   - **Cloud Cover** is now rendered as a **bar** chart instead of a line — a percentage-of-sky-covered reads more naturally as bars than as a continuous curve. It is also added to the always-send set so a user-selected cloud-cover chart still renders on a fully clear (all-zero) forecast instead of silently disappearing.
   - **Wind Gusts 10m** (`wind_gusts_10m`, km/h) — new line chart alongside wind speed. Data already flows from Open-Meteo by key name; only a registry entry + UI checkbox were needed.
   - **Wind Direction 10m** (`wind_direction_10m`, °) — new **arrow-lane** chart. Wind bearing is a compass angle where 359° and 0° are adjacent, so a line renderer draws false full-height jumps at every wraparound, and a multi-model 0–360° scatter is an unreadable cloud of overlapping points. Instead each model gets its own horizontal lane with a uniform arrow every 3 hours pointing **downwind** (`_plot_wind_arrows`), so several models can be compared at a glance. Added a `compass` flag to the chart renderer.
-- **Feat — Settings: "Log tools used" toggle**: mirrors *Log token usage* but for tool visibility. When on, every chat and task reply gets a `🔧 tool1, tool2` footer listing the tools DRADIS actually called that turn (deduped, in order; `🔧 no tools` when none were used), so you can see which capabilities each interaction exercised. `AgentResult.tools_used` was already collected by the runtime — this just surfaces it. The token and tools footers now share one `reply_footer()` helper (replacing `token_footer`) and stack on separate lines when both are enabled. New setting `tools_usage_enabled` (default off).
+- **Feat — Settings: "Log tools used" toggle**: mirrors *Log token usage* but for tool visibility. When on, every chat and task reply gets a `🔧 tool1, tool2` footer listing the tools JARVIS actually called that turn (deduped, in order; `🔧 no tools` when none were used), so you can see which capabilities each interaction exercised. `AgentResult.tools_used` was already collected by the runtime — this just surfaces it. The token and tools footers now share one `reply_footer()` helper (replacing `token_footer`) and stack on separate lines when both are enabled. New setting `tools_usage_enabled` (default off).
 - **Feat — Football Betting monitor: configurable maximum odds**: a new **Maximum odds** field (default `2.0`) adds a second gate to the alert — the losing team's next-goal odds must be both lower than the winning team's *and* below this cap, filtering out long-shot signals. Threaded end-to-end: `max_odds` on `LiveMonitorPayload`, `FootballLiveMonitor` (`self._max_odds`), the poll's signal check, and the 🔍 Test API table (`fetch_provider_data` / `_normalise_for_ui` and the `/api/football/*` endpoints now take a `max_odds` query param, so the table's green highlight matches what would actually alert).
 - **Fix — Football Betting monitor: quiet window ignored the configured timezone**: `_in_quiet_window` compared against `datetime.now()` (naive system/container local time, which is UTC on Home Assistant), not the monitor's configured timezone. With a 23:00–07:00 quiet window and Europe/Rome (UTC+2 in summer), the monitor kept skipping polls until 09:00 local — e.g. at 07:51 Rome it read 05:51 UTC and stayed "quiet." `FootballLiveMonitor` / `FootballMonitorManager.reload` now receive `tz_name` (like the lightning and seismic managers) and the window is evaluated with `datetime.now(ZoneInfo(tz_name))`. `scheduler.reload_live_monitors` now passes `tz_name` to the football manager.
 
 ## [3.0.0] - 2026-07-18
 
-**Major architecture change — DRADIS is now a single agent with a flat tool set, and the `agno` framework has been removed.**
+**Major architecture change — JARVIS is now a single agent with a flat tool set, and the `agno` framework has been removed.**
 
 - **Why**: on the Groq free tier, Gmail/Calendar tasks (*spese*, *calendario*, *mail→calendar*) always broke the 8K limit. A probe on the exact same model (`gpt-oss-120b`) settled it: a raw OpenAI-compatible `/chat/completions` request with 8 tool schemas costs **797 prompt tokens**, but the same call through agno cost **8797** — agno added ~8000 tokens of framework overhead per request (baseline with 0 tools: 103 tokens, so the model itself was never the problem). The multi-agent `coordinate` Team made it worse by re-sending that overhead on every delegation round-trip.
 - **New runtime (`core.py`)**: a thin tool-calling loop over the `openai` SDK (any OpenAI-compatible provider via `base_url`). It sends only the system prompt, the conversation and the exact tool schemas selected — nothing else. Removed `agno` from `requirements.txt`.
-- **One agent, flat tools**: no coordinator, no sub-agents, no routing rules. Each capability (Web Search, Weather, Google Calendar, Gmail, Google Tasks, Read URL) contributes plain tool specs (`agents/*.py` now expose `*_tools(settings)`), and DRADIS decides which tool to call. Chat gets all available tools; a **task can select exactly which tools** to attach (fewer tools = smaller prompt).
-- **One model**: the single agent runs on the main model (**Settings → DRADIS**) with the single fallback model on API error. Per-capability model/provider/fallback settings are no longer used (the Web UI hides them with an explanatory notice; capability *Enabled*, connection and *instructions* still apply — instructions are appended to the system prompt when that capability's tools are attached).
+- **One agent, flat tools**: no coordinator, no sub-agents, no routing rules. Each capability (Web Search, Weather, Google Calendar, Gmail, Google Tasks, Read URL) contributes plain tool specs (`agents/*.py` now expose `*_tools(settings)`), and JARVIS decides which tool to call. Chat gets all available tools; a **task can select exactly which tools** to attach (fewer tools = smaller prompt).
+- **One model**: the single agent runs on the main model (**Settings → JARVIS**) with the single fallback model on API error. Per-capability model/provider/fallback settings are no longer used (the Web UI hides them with an explanatory notice; capability *Enabled*, connection and *instructions* still apply — instructions are appended to the system prompt when that capability's tools are attached).
 - **`max_tokens` completion cap** (setting, default **2048**) is applied to every request; the exact billed `prompt_tokens` is logged per run. An optional **Log token usage** setting appends `🔢 in N · out N` to every chat and task reply.
 - **Web UI**: Task editor replaces the sub-agent selector with a **per-tool** picker (All available tools / Selected tools, grouped by capability), backed by `GET /api/available-tools`.
 - **Unchanged**: Telegram commands, scheduled/live monitors (lightning, seismic, football, weather charts, HA), OAuth flows, backups, voice transcription (Groq Whisper).
@@ -905,7 +935,7 @@ Both invariants are enforced by tests, including an exhaustive sweep proving no 
   - **Goal difference == 1** (one team ahead by exactly one goal)
   - The **losing team's next-goal odds are lower** than the winning team's next-goal odds (i.e. the market expects the losing team to score next — a statistically relevant signal)
 
-  **Clock-aligned polling**: polls are always triggered at exact 5-minute clock boundaries (:00, :05, :10, :15 …) regardless of when DRADIS started, so alerts are consistent and predictable.
+  **Clock-aligned polling**: polls are always triggered at exact 5-minute clock boundaries (:00, :05, :10, :15 …) regardless of when JARVIS started, so alerts are consistent and predictable.
 
   **Provider fallback**: the API is queried via `provider1` → `provider2` → `provider3` → `provider4` in order; the first successful response wins.
 
@@ -936,12 +966,12 @@ Both invariants are enforced by tests, including an exhaustive sweep proving no 
   **Integration points**: `bot/state.py` (`RAPIDAPI_FOOTBALL_KEY`), `bot/scheduler.py` (`football_monitor_manager.reload`), `bot/handlers.py` (monitor list + callback detail), `web/models.py` (`windows` field), `web/routes/monitors.py` (no-location validation bypass), `web/routes/tools.py` (`/api/football/inplaying` endpoint), `web/index.html` (full UI panel).
 
 ## [2.21.0] - 2026-06-14
-- **Feat — Multi-bot Telegram support**: DRADIS can now manage multiple Telegram bots. Each scheduled monitor, live monitor, HA monitor, and task has an optional **Telegram bot** selector — by default the DRADIS bot (from the HA Configuration tab) is used, but any configured extra bot can be chosen instead.
+- **Feat — Multi-bot Telegram support**: JARVIS can now manage multiple Telegram bots. Each scheduled monitor, live monitor, HA monitor, and task has an optional **Telegram bot** selector — by default the JARVIS bot (from the HA Configuration tab) is used, but any configured extra bot can be chosen instead.
   - Extra bots are configured via **Settings → Telegram Bots** in the Web UI: add a name, bot token and chat ID, then click **+ Add bot**. A **🔗 Test** button sends a verification message to confirm the bot is reachable.
-  - Extra bot configurations are stored in `/data/dradis_settings.json` (never committed to git, persists across restarts) and loaded into a runtime registry at startup. Updating the bot list reloads the registry immediately without restart.
+  - Extra bot configurations are stored in `/data/jarvis_settings.json` (never committed to git, persists across restarts) and loaded into a runtime registry at startup. Updating the bot list reloads the registry immediately without restart.
   - All execution paths (scheduled cron, manual "Test" button, live monitors, HA monitors) use the per-item bot selection. Live monitors capture the bot choice at reload time via a per-monitor closure.
-  - Monitors/tasks created before this update continue to use the DRADIS default bot unchanged — fully backward compatible.
-- **Fix — `save_settings` was wiping extra bot config**: `save_settings()` previously overwrote `/data/dradis_settings.json` with only the known settings keys, silently deleting `telegram_bots` (and any other extra keys). Fixed by reading the existing file first and performing a targeted update, preserving all unrecognised keys.
+  - Monitors/tasks created before this update continue to use the JARVIS default bot unchanged — fully backward compatible.
+- **Fix — `save_settings` was wiping extra bot config**: `save_settings()` previously overwrote `/data/jarvis_settings.json` with only the known settings keys, silently deleting `telegram_bots` (and any other extra keys). Fixed by reading the existing file first and performing a targeted update, preserving all unrecognised keys.
 
 ## [2.20.1] - 2026-06-03
 - **Fix — Lightning live monitor: "storm cleared" / "still approaching" without prior notification**: `initial_alert_sent` and `all_clear_sent` flags were set optimistically *before* the Telegram send. If the send failed (exception caught silently), the flags remained `True`, causing periodic and all-clear alerts to fire without the user ever receiving the initial detection alert. Fixed by moving both flag assignments to *after* a confirmed successful send inside `_dispatch_alert`. New clusters now start with `initial_alert_sent=False`; the flag is promoted to `True` only on delivery. Same fix applied to `all_clear_sent`. Side-effect: if the initial send fails, it is retried automatically on the next 2-min poll cycle instead of being silently dropped.
@@ -956,19 +986,19 @@ Both invariants are enforced by tests, including an exhaustive sweep proving no 
   - **Simplified API fetch:** only `cape`, `convective_inhibition`, `lifted_index` requested — pressure-level variables no longer fetched.
 
 ## [2.19.0] - 2026-05-31
-- **Feature — Google Drive Backup monitor**: new scheduled monitor type `backup` that uploads all sensitive DRADIS configuration files to a dedicated "DRADIS Backup" folder on Google Drive.
-  - Files backed up: `options.json`, `dradis_settings.json`, all Google OAuth tokens (`google_calendar_token.json`, `google_gmail_token.json`, `google_tasks_token.json`, `gdrive_backup_token.json`), `tasks.json`, `monitors.json`, `live_monitors.json`, `ha_monitors.json`, `agents.json`.
-  - Uses `drive.file` OAuth scope — DRADIS can only access files it created; no full Drive access is granted.
+- **Feature — Google Drive Backup monitor**: new scheduled monitor type `backup` that uploads all sensitive JARVIS configuration files to a dedicated "JARVIS Backup" folder on Google Drive.
+  - Files backed up: `options.json`, `jarvis_settings.json`, all Google OAuth tokens (`google_calendar_token.json`, `google_gmail_token.json`, `google_tasks_token.json`, `gdrive_backup_token.json`), `tasks.json`, `monitors.json`, `live_monitors.json`, `ha_monitors.json`, `agents.json`.
+  - Uses `drive.file` OAuth scope — JARVIS can only access files it created; no full Drive access is granted.
   - New Telegram command `/backupauth` starts the OAuth2 authorization flow (same pattern as `/gcalauth`). Requires `google_client_id` and `google_client_secret` in the Configuration tab.
   - New OAuth callback route `/backupauth/callback` and `/api/backup-status` endpoint added to the web server.
-  - Existing files in the "DRADIS Backup" Drive folder are updated in-place (no duplicates created).
+  - Existing files in the "JARVIS Backup" Drive folder are updated in-place (no duplicates created).
   - Backup result is delivered to Telegram with a summary of uploaded and skipped files.
   - To restore: download the files from Google Drive and place them in `/data/` inside the container.
   - New module: `backup/gdrive.py`.
 
 ## [2.18.7] - 2026-05-31
 - **Fix — HA Monitor: support for `mqtt_discoverystream_alt` availability topic + pipeline hardening**:
-  - **Root cause identified**: `mqtt_discoverystream_alt` (and Zigbee2MQTT) publish entity availability on a separate topic `{prefix}/{entity}/availability` with payload `offline`/`online`, NOT on `{prefix}/{entity}/state`. DRADIS was only subscribed to `/state`, so "unavailable" events were never received.
+  - **Root cause identified**: `mqtt_discoverystream_alt` (and Zigbee2MQTT) publish entity availability on a separate topic `{prefix}/{entity}/availability` with payload `offline`/`online`, NOT on `{prefix}/{entity}/state`. JARVIS was only subscribed to `/state`, so "unavailable" events were never received.
   - **Fix**: each entity now subscribes to BOTH `{prefix}/{entity}/state` (regular states) AND `{prefix}/{entity}/availability` (availability). Payload `offline` / `unavailable` on the availability topic is mapped to state `"unavailable"` so the existing filter/cooldown/alert pipeline works without changes.
   - **Retained snapshot**: if a sensor is already in the filter-matching state when the monitor connects, the retained message now triggers an alert (previously always silently dropped).
   - **LLM fallback**: if the LLM returns an empty response, a fallback direct-template message is sent so no alert is ever silently lost.
@@ -1010,7 +1040,7 @@ Both invariants are enforced by tests, including an exhaustive sweep proving no 
 - **Documentation**: CHANGELOG fully translated to English; DOCS.md rewritten; GitHub wiki created.
 
 ## [2.17.18] - 2026-05-16
-- **Fix — Scheduled Monitor LLM mode: LLM response never sent to Telegram**: `_run_monitor_llm` was running the LLM correctly but never sending the result to Telegram — the message was silently discarded. Added `send_message` call at the end of the function, with error fallback if sending fails. Only the "Direct Telegram" mode worked before; "Call DRADIS" mode now works correctly too.
+- **Fix — Scheduled Monitor LLM mode: LLM response never sent to Telegram**: `_run_monitor_llm` was running the LLM correctly but never sending the result to Telegram — the message was silently discarded. Added `send_message` call at the end of the function, with error fallback if sending fails. Only the "Direct Telegram" mode worked before; "Call JARVIS" mode now works correctly too.
 
 ## [2.17.17] - 2026-05-16
 - **Fix — Scheduled Monitor LLM mode: logging and Telegram error notification**: `_run_monitor_llm` now adds a start log entry (`model=… members=…`) and, on LLM error (primary + fallback), sends an error message to Telegram instead of failing silently.
@@ -1050,7 +1080,7 @@ Both invariants are enforced by tests, including an exhaustive sweep proving no 
 - **Feature — Seismic Scheduled Monitor**: new monitor type `seismic` in `agents/seismic_monitor.py` backed by the INGV GOSSIP JSON API (`https://terremoti.ov.ingv.it/gossip/{area}/events.json`). Configurable area (Campi Flegrei, Vesuvio, Isola di Ischia, Golfo di Napoli) and time range (da inizio giornata, ultime 24 ore, da inizio settimana, ultimi 7 giorni, da inizio mese, ultimo mese, da inizio anno, ultimo anno). Runs on a user-defined cron schedule and sends a Telegram HTML report with total event count (automatic vs revised), depth statistics (min/max/avg), and a list of up to 20 recent events with Maps links. No LLM used. Integrated into `main.py` (`_MONITOR_RUNNERS`), `server.py` (`MonitorPayload` + location validation bypass), and Web UI (type dropdown + area/period selectors, location field hidden for seismic type).
 
 ## [2.17.6] - 2026-05-15
-- **Feature — Seismic Live Monitor**: integrated `seismic_live_monitor.py` into the full DRADIS lifecycle (main.py import, `reload_live_monitors`, status dispatcher, Telegram `/monitors` callback). The monitor polls the INGV GOSSIP RSS feed every 60 s, persists all events to `/data/seismic.db` (SQLite, WAL), and sends Telegram alerts on new events and state promotions (Automatico → Rivisto). `enabled: false` keeps the DB populated silently (no Telegram). Alerts now include a **🗺 Apri in Maps** link (coordinates from RSS if available, area centroid as fallback). Web UI: added **Seismic alert (INGV GOSSIP RSS)** option to the Live Monitor type dropdown with area checkboxes (Campi Flegrei, Vesuvio, Ischia, Golfo di Napoli); location and radius fields are hidden when type is seismic.
+- **Feature — Seismic Live Monitor**: integrated `seismic_live_monitor.py` into the full JARVIS lifecycle (main.py import, `reload_live_monitors`, status dispatcher, Telegram `/monitors` callback). The monitor polls the INGV GOSSIP RSS feed every 60 s, persists all events to `/data/seismic.db` (SQLite, WAL), and sends Telegram alerts on new events and state promotions (Automatico → Rivisto). `enabled: false` keeps the DB populated silently (no Telegram). Alerts now include a **🗺 Apri in Maps** link (coordinates from RSS if available, area centroid as fallback). Web UI: added **Seismic alert (INGV GOSSIP RSS)** option to the Live Monitor type dropdown with area checkboxes (Campi Flegrei, Vesuvio, Ischia, Golfo di Napoli); location and radius fields are hidden when type is seismic.
 
 ## [2.17.5] - 2026-05-13
 - **Fix — Lightning Monitor heartbeat extrapolation**: the AVVICINAMENTO heartbeat loop now extrapolates the storm's current distance and ETA based on elapsed time since the last known strike and the computed approach velocity. Previously, when no new MQTT strikes arrived between firings, the buffer was unchanged and every 5-minute alert reported identical values (same distance, speed, ETA). Now each heartbeat shows realistically decreasing distance and ETA even in the absence of new data.
@@ -1081,12 +1111,12 @@ Both invariants are enforced by tests, including an exhaustive sweep proving no 
 - **Structured logging**: each trajectory analysis emits a `[Trajectory]` log line (state, distance, velocity, direction, buffer size) — useful for debug and parameter tuning.
 
 ## [2.16.0] - 2026-05-12
-- **Removed — Token tracking & metrics**: completely removed all token counting infrastructure (`agent_core` token stats, `_track_tokens`, `format_metrics`, `_build_metrics_parts`), Telegram commands `/tokens` and `/tokens_reset`, and all "Show metrics" toggles from the Web UI (DRADIS, Web Search, Weather, Voice, Google Calendar, Gmail, Google Tasks panels). Token/metrics fields removed from settings schema and defaults.
+- **Removed — Token tracking & metrics**: completely removed all token counting infrastructure (`agent_core` token stats, `_track_tokens`, `format_metrics`, `_build_metrics_parts`), Telegram commands `/tokens` and `/tokens_reset`, and all "Show metrics" toggles from the Web UI (JARVIS, Web Search, Weather, Voice, Google Calendar, Gmail, Google Tasks panels). Token/metrics fields removed from settings schema and defaults.
 
 ## [2.15.9] - 2026-05-11
-- **Fix — HA Monitor LLM mode**: the `_llm` executor now uses the full DRADIS agent (all tools: Telegram, Gmail, Google Tasks, etc.) instead of a stripped-down no-tools call. Instructions are now a real task for DRADIS, not a filter hint.
-- **Fix — HA Monitor prompt**: removed the "reply SKIP" logic from the LLM prompt. The state filter already blocks irrelevant states; DRADIS now always executes the instructions when a state passes the filter.
-- **UX — HA Monitor instructions label**: renamed "LLM Instructions" → "DRADIS Instructions" with updated placeholder examples (send Telegram, send email, create task).
+- **Fix — HA Monitor LLM mode**: the `_llm` executor now uses the full JARVIS agent (all tools: Telegram, Gmail, Google Tasks, etc.) instead of a stripped-down no-tools call. Instructions are now a real task for JARVIS, not a filter hint.
+- **Fix — HA Monitor prompt**: removed the "reply SKIP" logic from the LLM prompt. The state filter already blocks irrelevant states; JARVIS now always executes the instructions when a state passes the filter.
+- **UX — HA Monitor instructions label**: renamed "LLM Instructions" → "JARVIS Instructions" with updated placeholder examples (send Telegram, send email, create task).
 
 ## [2.15.8] - 2026-05-11
 - **Fix — HA Monitor spurious alert on save/connect**: on MQTT (re)connect the broker sends a retained message with the current state; this was incorrectly triggering an alert and consuming the cooldown window. The monitor now silently records the initial state per entity and only alerts on actual subsequent changes.
@@ -1098,7 +1128,7 @@ Both invariants are enforced by tests, including an exhaustive sweep proving no 
 - LLM Instructions and Alert language fields are hidden in Direct mode; Message template is hidden in LLM mode.
 
 ## [2.15.7] - 2026-05-10
-- **Fix — HA Monitor metrics**: metrics are now sent as a separate Telegram message (same behaviour as regular DRADIS responses), not appended to the alert text.
+- **Fix — HA Monitor metrics**: metrics are now sent as a separate Telegram message (same behaviour as regular JARVIS responses), not appended to the alert text.
 
 ## [2.15.6] - 2026-05-10
 - **Fix — HA Monitor metrics**: when show_metrics is enabled, the alert message now includes the real `📊` line (actual duration, not hardcoded 0.0). Token tracking via `_track_tokens` was already in place.
@@ -1108,7 +1138,7 @@ Both invariants are enforced by tests, including an exhaustive sweep proving no 
 
 ## [2.15.4] - 2026-05-10
 - **Fix — HA Monitor metrics**: LLM calls from HA Monitor now track tokens (counted in `/tokens` totals) and, when metrics are enabled, append the `📊` stats line to the Telegram alert.
-- **UX — MQTT Settings relocated**: MQTT / Home Assistant panel moved to the Settings section, immediately below DRADIS Agentic AI, removed from HA Monitors section.
+- **UX — MQTT Settings relocated**: MQTT / Home Assistant panel moved to the Settings section, immediately below JARVIS, removed from HA Monitors section.
 - **UX — HA Monitor sidebar**: removed 🏠 emoji from HA Monitor sidebar items; only status dot + name are shown.
 
 ## [2.15.3] - 2026-05-10
@@ -1155,7 +1185,7 @@ Both invariants are enforced by tests, including an exhaustive sweep proving no 
 
 ## [2.13.2] - 2026-05-08
 - **Feature — Per-model token tracking**: token stats are now stored per actual model used (from `response.model`), not per configured model. Each agent category accumulates separate counters per model name, so primary and fallback usage are always distinguishable. `/tokens` lists each model used under its agent with full Input / Output / Cache read / Cache write / Total breakdown.
-- **Feature — Cache token tracking**: `_extract_tokens()` now extracts `cached_tokens` (cache read) and `cache_creation_input_tokens` (cache write) from `response.metrics`, persisted in `dradis_token_stats.json`.
+- **Feature — Cache token tracking**: `_extract_tokens()` now extracts `cached_tokens` (cache read) and `cache_creation_input_tokens` (cache write) from `response.metrics`, persisted in `jarvis_token_stats.json`.
 - **Feature — `/tokens` shows last reset date**: timestamp of last `/tokens_reset` shown at the top of the report.
 - **Breaking — token stats JSON format changed**: old flat `{"in", "out"}` structure migrated automatically to `{"models": {model_name: {in, out, cr, cw}}}` on first load.
 
@@ -1163,14 +1193,14 @@ Both invariants are enforced by tests, including an exhaustive sweep proving no 
 - **Feature — Duplicate task / monitor**: added a "⎘ Copy" button in both the Task and Monitor forms. Clicking it creates a new item named `Copy of <name>` with the same cron schedule and instructions (tasks) or all monitor fields, disabled by default. The copy is immediately selected in the sidebar and ready to edit.
 
 ## [2.12.2] - 2026-05-03
-- **Fix — sub-agent fallback not triggered**: when a sub-agent's LLM model failed, agno was catching the error internally (setting `status=ERROR` on the member response) without propagating it to the top-level DRADIS response. `_run_with_fallback` therefore saw a "successful" response and never triggered the sub-agent's fallback. Fixed by adding `_check_member_failures()` which inspects `member_responses` after each primary attempt and flags any member with `status=ERROR` that also has a fallback model configured. Fixed the fallback guard (`if not fb_model`) which previously required DRADIS's own `fallback_model` to be set even when only sub-agent fallbacks were configured; the guard now also passes when the failure was a detected member failure.
-- **Fix — fallback Telegram notification opaque for sub-agents**: `_build_fallback_used_msg()` replaces the hardcoded "primary model X failed → fallback Y" string. The new helper computes the diff between primary and fallback settings and lists every changed model (DRADIS main + sub-agents), so the notification clearly shows which agents switched to fallback.
+- **Fix — sub-agent fallback not triggered**: when a sub-agent's LLM model failed, agno was catching the error internally (setting `status=ERROR` on the member response) without propagating it to the top-level JARVIS response. `_run_with_fallback` therefore saw a "successful" response and never triggered the sub-agent's fallback. Fixed by adding `_check_member_failures()` which inspects `member_responses` after each primary attempt and flags any member with `status=ERROR` that also has a fallback model configured. Fixed the fallback guard (`if not fb_model`) which previously required JARVIS's own `fallback_model` to be set even when only sub-agent fallbacks were configured; the guard now also passes when the failure was a detected member failure.
+- **Fix — fallback Telegram notification opaque for sub-agents**: `_build_fallback_used_msg()` replaces the hardcoded "primary model X failed → fallback Y" string. The new helper computes the diff between primary and fallback settings and lists every changed model (JARVIS main + sub-agents), so the notification clearly shows which agents switched to fallback.
 
 ## [2.12.1] - 2026-05-02
 - **Fix — version bump**: increment to allow HA update detection after the in-place v2.12.0 refactor (read_url tool, Tools panel in Web UI).
 
 ## [2.12.0] - 2026-05-02
-- **Fix — web search routing + URL Fetch tool**: `web_search` simplified to Tavily-only (removed `JinaReaderTools`). URL reading is now a direct tool (`read_url`) of the DRADIS team leader — no extra LLM sub-agent, no extra token cost. DRADIS calls `read_url` directly when the user provides a URL and analyses the result with its own model. Controlled via a new `read_url_enabled` setting (Tools panel in the Web UI). Routing rules injected into the team leader system prompt: URL present → call `read_url`; question without URL → delegate to `web_search`.
+- **Fix — web search routing + URL Fetch tool**: `web_search` simplified to Tavily-only (removed `JinaReaderTools`). URL reading is now a direct tool (`read_url`) of the JARVIS team leader — no extra LLM sub-agent, no extra token cost. JARVIS calls `read_url` directly when the user provides a URL and analyses the result with its own model. Controlled via a new `read_url_enabled` setting (Tools panel in the Web UI). Routing rules injected into the team leader system prompt: URL present → call `read_url`; question without URL → delegate to `web_search`.
 
 ## [2.11.0] - 2026-05-02
 - **Feature — URL content fetch**: the web_search agent now provides a `read_url` tool (Agno `JinaReaderTools`) alongside the existing `search_web`. When the user provides a specific URL, the agent fetches and returns the page content as markdown (max 8 000 chars). No API key required; no extra dependencies (Jina Reader API uses `httpx` already in `requirements.txt`). The `open_url` stub has been removed and the agent system prompt updated to reflect both tools.
@@ -1203,10 +1233,10 @@ Both invariants are enforced by tests, including an exhaustive sweep proving no 
 
 ## [2.9.0] - 2026-04-29
 - **Feature — Google Tasks sub-agent**: added a new AI sub-agent for managing Google Tasks via natural language in Telegram. Supports creating, listing, completing, deleting, and updating tasks. Uses the same Google OAuth2 credentials as Calendar and Gmail (separate token in `/data/google_tasks_token.json`, scope `https://www.googleapis.com/auth/tasks`).
-- **New Telegram commands**: `/gtasksauth` starts the OAuth2 authorization flow; `/todo` is a shortcut that lists open tasks directly without going through the DRADIS team routing.
+- **New Telegram commands**: `/gtasksauth` starts the OAuth2 authorization flow; `/todo` is a shortcut that lists open tasks directly without going through the JARVIS team routing.
 - **Web UI**: new Google Tasks panel in the sidebar with enable toggle, provider/model selector, fallback model, additional instructions, show metrics toggle, and OAuth setup guide.
 - **Token tracking**: Google Tasks tokens tracked separately under the `gtasks` category, visible in `/tokens`.
-- **Routing**: DRADIS team leader is instructed to delegate task-related queries (todo, lista attività, aggiungi task, segna come fatto, etc.) exclusively to the `gtasks` member.
+- **Routing**: JARVIS team leader is instructed to delegate task-related queries (todo, lista attività, aggiungi task, segna come fatto, etc.) exclusively to the `gtasks` member.
 
 ## [2.8.6] - 2026-04-28
 - **Fix — wrong weekday name in weather forecast**: the weather agent was passing only ISO date strings (`2026-04-28`) to the LLM, which then computed the day of the week incorrectly. Fixed by adding the English weekday name to each day's entry in `_summarise_hourly` and to the `daily` block in `fetch_weather`. Also updated `_now_str` in `agent_core.py` to include the weekday in the system-prompt timestamp so the model always knows what day today is.
@@ -1247,7 +1277,7 @@ Both invariants are enforced by tests, including an exhaustive sweep proving no 
 - **Fix — weekday name extracted as city**: `_extract_weather_location()` now rejects any candidate location that is a weekday name (lunedì, martedì, …, monday, tuesday, …). Previously "previsioni per giovedì" caused `loc='giovedi'` which made Open-Meteo geocoding fail silently and the weather agent receive no data.
 
 ## [2.6.4] - 2026-04-27
-- **Debug — weather pre-fetch logging**: added explicit `print` statements in `_prefetch_context()` to log location extraction result, days, instability flag, and skip reason when no location is found. Visible in HA logs as `[DRADIS] Weather prefetch: loc=... days=... instability=...`.
+- **Debug — weather pre-fetch logging**: added explicit `print` statements in `_prefetch_context()` to log location extraction result, days, instability flag, and skip reason when no location is found. Visible in HA logs as `[JARVIS] Weather prefetch: loc=... days=... instability=...`.
 
 ## [2.6.3] - 2026-04-27
 - **Fix — Web Search called for weather queries**: `_build_executor()` in `main.py` now injects explicit routing rules into the team leader system prompt when both Weather and Web Search members are active. The leader is instructed not to call Web Search for any meteorological topic (weather, forecasts, temperature, rain, wind, thunderstorm risk).
@@ -1276,7 +1306,7 @@ Both invariants are enforced by tests, including an exhaustive sweep proving no 
 - **Fix — Google OAuth token expiration**: if the OAuth app is left in *Testing* mode, Google revokes the refresh token every 7 days. Updated setup docs (`DOCS.md`, `index.html`) to instruct users to publish the app to Production (no Google review required for personal use). Added graceful `RefreshError` handling in `gcal.py` and `gmail.py`: when a token is revoked, the token file is deleted so the user gets a clean re-auth prompt (`/gcalauth` or `/gmailauth`) instead of a cryptic crash. Gmail agent also sends a Telegram notification when the token needs to be renewed.
 
 ## [2.5.5] - 2026-04-26
-- **Feature — weather location fallback from agent instructions**: when the user asks about weather without specifying a city (e.g. *"che tempo fa?"*), DRADIS now attempts to extract a home location from the agent instructions configured in the Web UI. Phrases like *"vivo a Bacoli"*, *"abito a Napoli"*, *"I live in London"*, *"based in Berlin"* are recognised and used as the default city for the Weather pre-fetch. If no city is found in either the message or the instructions, the sub-agent falls back to the standard 2-call tool path. New helper: `_extract_location_from_instructions(text)` with `_HOME_LOCATION_RE` regex.
+- **Feature — weather location fallback from agent instructions**: when the user asks about weather without specifying a city (e.g. *"che tempo fa?"*), JARVIS now attempts to extract a home location from the agent instructions configured in the Web UI. Phrases like *"vivo a Bacoli"*, *"abito a Napoli"*, *"I live in London"*, *"based in Berlin"* are recognised and used as the default city for the Weather pre-fetch. If no city is found in either the message or the instructions, the sub-agent falls back to the standard 2-call tool path. New helper: `_extract_location_from_instructions(text)` with `_HOME_LOCATION_RE` regex.
 - **Docs**: updated weather location extraction section in `DOCS.md` to document the instructions fallback and its recognised phrase patterns.
 
 ## [2.5.4] - 2026-04-26
@@ -1288,15 +1318,15 @@ Both invariants are enforced by tests, including an exhaustive sweep proving no 
 - **Docs — terminology update**: replaced "add-on" with "app" across all documentation (README.md, DOCS.md, index.html, CHANGELOG.md) and updated HA navigation paths to the new UI (`Settings → Apps → Install App → ⋮ → Repositories`)
 
 ## [2.5.2] - 2026-04-25
-- **Feature — `/tasks` Telegram command**: send `/tasks` to see a list of all enabled tasks as Telegram inline buttons. Tapping a button launches the task immediately and DRADIS replies with a `▶️ Launching task …` confirmation. The task then runs exactly like a scheduled execution (same AI model, same sub-agents, result delivered to Telegram).
+- **Feature — `/tasks` Telegram command**: send `/tasks` to see a list of all enabled tasks as Telegram inline buttons. Tapping a button launches the task immediately and JARVIS replies with a `▶️ Launching task …` confirmation. The task then runs exactly like a scheduled execution (same AI model, same sub-agents, result delivered to Telegram).
 
 ## [2.5.1] - 2026-04-25
-- **Fix — `open_url` hallucination in web_search agent**: some models (e.g. `openai/gpt-oss-20b`) are trained on web-browsing patterns where `search_web` is paired with a companion `open_url` tool. When results contained URLs, the model attempted to call `open_url`, which is not registered in DRADIS, causing an intermittent 400 error. Fixed by adding an explicit constraint in the web_search agent's system prompt (`"You have exactly ONE tool available: search_web. Do NOT call open_url or any other tool — they do not exist."`) and updating the `search_web` docstring to clarify that full content is already returned with no URL fetching needed.
+- **Fix — `open_url` hallucination in web_search agent**: some models (e.g. `openai/gpt-oss-20b`) are trained on web-browsing patterns where `search_web` is paired with a companion `open_url` tool. When results contained URLs, the model attempted to call `open_url`, which is not registered in JARVIS, causing an intermittent 400 error. Fixed by adding an explicit constraint in the web_search agent's system prompt (`"You have exactly ONE tool available: search_web. Do NOT call open_url or any other tool — they do not exist."`) and updating the `search_web` docstring to clarify that full content is already returned with no URL fetching needed.
 
 ## [2.5.0] - 2026-04-25
 - **Telegram API error notifications**: all API call failures now send a Telegram message to the user. Errors during sub-agent prefetch (previously silent) are now reported via `_send_error_telegram`. Errors in `handle_message` and `run_scheduled_task` use a shared helper for consistency.
-- **Fallback model**: each agent (DRADIS, Web Search, Weather, Google Calendar, Gmail) now supports a configurable fallback provider and model. When an API call fails and a fallback model is set, DRADIS automatically rebuilds the executor with fallback settings and retries. If the fallback also fails, the user receives a Telegram notification. New settings keys: `fallback_provider`, `fallback_model`, `ws_fallback_provider`, `ws_fallback_model`, `weather_fallback_provider`, `weather_fallback_model`, `gcal_fallback_provider`, `gcal_fallback_model`, `gmail_fallback_provider`, `gmail_fallback_model`.
-- **Web UI**: "Fallback Provider" and "Fallback Model" fields added to each agent panel (DRADIS Settings, Web Search, Weather, Google Calendar, Gmail). Leave blank to disable fallback.
+- **Fallback model**: each agent (JARVIS, Web Search, Weather, Google Calendar, Gmail) now supports a configurable fallback provider and model. When an API call fails and a fallback model is set, JARVIS automatically rebuilds the executor with fallback settings and retries. If the fallback also fails, the user receives a Telegram notification. New settings keys: `fallback_provider`, `fallback_model`, `ws_fallback_provider`, `ws_fallback_model`, `weather_fallback_provider`, `weather_fallback_model`, `gcal_fallback_provider`, `gcal_fallback_model`, `gmail_fallback_provider`, `gmail_fallback_model`.
+- **Web UI**: "Fallback Provider" and "Fallback Model" fields added to each agent panel (JARVIS Settings, Web Search, Weather, Google Calendar, Gmail). Leave blank to disable fallback.
 
 ## [2.4.0] - 2026-04-25
 - **Fix — tzlocal warning at boot**: added `ENV TZ=UTC` to Dockerfile. Alpine has no `/etc/localtime` or `/etc/timezone`, so `tzlocal` (used internally by APScheduler) could not detect the system timezone and emitted a `UserWarning` on every start. Setting the `TZ` environment variable is read first by `tzlocal` and silences the warning. UTC remains the correct default — the user-facing timezone for scheduled tasks is configurable from the Web UI.
@@ -1305,12 +1335,12 @@ Both invariants are enforced by tests, including an exhaustive sweep proving no 
 
 ## [2.3.0] - 2026-04-25
 - **Bug fix — `tot:0` display**: `format_metrics` was reading `RunMetrics.total_tokens`, a field agno never writes to (always stays 0). Fixed by computing total as `input_tokens + output_tokens` directly.
-- **Performance — pre-fetch + inject pattern**: each request now checks the user message for intent keywords before building the Team. When a match is found (e.g. calendar keywords detected), DRADIS pre-fetches the raw API data in Python (all detected members run in parallel), then injects the data into the member agent's system prompt and removes the fetch tool. This reduces each matched member from **2 LLM calls** (tool-decision + formatting) to **1 LLM call** (formatting only). Members without a keyword match fall back to the tool-based path (no regression).
+- **Performance — pre-fetch + inject pattern**: each request now checks the user message for intent keywords before building the Team. When a match is found (e.g. calendar keywords detected), JARVIS pre-fetches the raw API data in Python (all detected members run in parallel), then injects the data into the member agent's system prompt and removes the fetch tool. This reduces each matched member from **2 LLM calls** (tool-decision + formatting) to **1 LLM call** (formatting only). Members without a keyword match fall back to the tool-based path (no regression).
 - **New helpers**: `_prefetch_context(message, settings)` orchestrator; `_extract_weather_location(text)` regex extractor; `_safe_sum(a, b)` for robust integer addition; keyword sets `_WEATHER_KW`, `_WS_KW`, `_GCAL_KW`, `_GMAIL_KW`.
 - **Agent file changes**: each agent module now exposes a standalone async fetch function (`fetch_weather`, `fetch_web_search`, `fetch_gcal_events`, `fetch_gmail_inbox`) callable from `main.py`; factory functions accept an optional `prefetched_data` parameter.
 
 ## [2.2.0] - 2026-04-24
-- **Agent Team architecture**: migrated from single-agent-with-tools to agno `Team` (coordinate mode). When one or more sub-agents are enabled, DRADIS creates a `Team` with each enabled sub-agent as an independent `Agent` member; with no sub-agents the legacy single-agent path is used unchanged.
+- **Agent Team architecture**: migrated from single-agent-with-tools to agno `Team` (coordinate mode). When one or more sub-agents are enabled, JARVIS creates a `Team` with each enabled sub-agent as an independent `Agent` member; with no sub-agents the legacy single-agent path is used unchanged.
 - **Parallel execution**: with `mode="coordinate"` agno runs multiple members concurrently — e.g. a request needing both weather and calendar triggers both members in parallel instead of sequentially.
 - **Scalable architecture**: adding a new member requires only creating a new agent factory file and appending it to `_build_members()` — no changes to `handle_message`, `run_scheduled_task`, metrics, or token tracking.
 - **Additional instructions preserved**: each member's system prompt still includes the per-agent `*_instructions` setting from the Web UI exactly as before.
@@ -1324,22 +1354,22 @@ Both invariants are enforced by tests, including an exhaustive sweep proving no 
 ## [2.0.0] - 2026-04-23
 - **Refactor — agents/ folder**: all sub-agent code extracted from `main.py` into dedicated modules (`agents/gcal.py`, `agents/gmail.py`, `agents/weather.py`, `agents/web_search.py`). `main.py` now contains only Telegram handlers, the cron scheduler, and OAuth flows.
 - **New `agent_core.py`**: shared utilities (`create_agent`, provider helpers, `_now_str`, token tracking) moved to a single module imported by both `main.py` and all agent files, eliminating circular imports.
-- **Token optimisation — tool docstrings**: removed `*_HIDDEN_INSTRUCTIONS` constants injected into DRADIS's system prompt. Routing logic (trigger phrases, call conditions) moved into each tool's docstring, which agno passes to the LLM as the tool description. Saves ~200–400 tokens per call when all agents are enabled.
+- **Token optimisation — tool docstrings**: removed `*_HIDDEN_INSTRUCTIONS` constants injected into JARVIS's system prompt. Routing logic (trigger phrases, call conditions) moved into each tool's docstring, which agno passes to the LLM as the tool description. Saves ~200–400 tokens per call when all agents are enabled.
 - **Docs — Architecture section**: added hub-and-spoke diagram and source-layout table to `DOCS.md`.
 
 ## [1.9.0] - 2026-04-21
 - **Bug fix — metrics call count**: `_count_tool_calls` was incorrectly excluding assistant messages that contained only a tool call (no text), so the call counter showed 1 instead of 2 when a sub-agent was used. Renamed to `_count_model_calls` and now counts all assistant messages.
 - **Bug fix — token display**: `_val_metric` now sums list values (agno can return token counts as a per-step list); previously the raw list was displayed instead of the total.
-- **Token counter**: cumulative input/output token tracking per agent (DRADIS, Weather, Web Search, Calendar, Gmail), persisted to `/data/dradis_token_stats.json`. Two new Telegram commands: `/tokens` (show breakdown) and `/tokens_reset` (reset counters).
+- **Token counter**: cumulative input/output token tracking per agent (JARVIS, Weather, Web Search, Calendar, Gmail), persisted to `/data/jarvis_token_stats.json`. Two new Telegram commands: `/tokens` (show breakdown) and `/tokens_reset` (reset counters).
 
 ## [1.8.8] - 2026-04-20
-- **Icon fix**: properly cropped icon.png (removed white background, 256×256); replaced inline radar SVG in Web UI sidebar with the new DRADIS AI branded image (base64 PNG)
+- **Icon fix**: properly cropped icon.png (removed white background, 256×256); replaced inline radar SVG in Web UI sidebar with the new JARVIS AI branded image (base64 PNG)
 
 ## [1.8.7] - 2026-04-20
 - **Docs & Wiki**: added Gmail scheduled task examples (morning digest, evening inbox summary, weekly report) to DOCS.md, README.md, and GitHub Wiki; fixed missing `google_gmail_token.json` entry in Persistent Data table; updated icon description
 
 ## [1.8.6] - 2026-04-20
-- **Icon update**: replaced app icon with new DRADIS AI branded artwork; added `panel_icon: mdi:radar` to config.yaml for the HA sidebar
+- **Icon update**: replaced app icon with new JARVIS AI branded artwork; added `panel_icon: mdi:radar` to config.yaml for the HA sidebar
 
 ## [1.8.5] - 2026-04-20
 - **Timezone-aware datetime for all agents**: all sub-agents (Gmail, Calendar, Weather, Web Search) and the main agent now receive the current date **and time** in the configured IANA timezone (e.g. `It is 20 April 2026, 14:35 (Europe/Rome).`) instead of only the date in server local time. Added `_now_str(tz_name)` helper using `zoneinfo`.
@@ -1357,7 +1387,7 @@ Both invariants are enforced by tests, including an exhaustive sweep proving no 
 - **Voice language dropdown**: replaced free-text ISO 639-1 input with a `<select>` covering 40 languages; existing saved values are preserved via standard `<select>.value` assignment
 
 ## [1.8.0] - 2026-04-20
-- **Gmail**: DRADIS can now read and send emails — ask it to check your inbox, search messages, or send an email directly from Telegram
+- **Gmail**: JARVIS can now read and send emails — ask it to check your inbox, search messages, or send an email directly from Telegram
 - Authentication via `/gmailauth` command (same Google Cloud credentials as Calendar, one-time setup)
 - New Gmail section in the Web UI with provider, model, and metrics settings
 
@@ -1365,13 +1395,13 @@ Both invariants are enforced by tests, including an exhaustive sweep proving no 
 - **Docs**: added usage examples to README, DOCS, and GitHub Wiki (voice appointment, weather, web search, scheduled tasks)
 
 ## [1.7.8] - 2026-04-19
-- **Rename**: app display name changed to "DRADIS Agentic AI for Home Assistant" across config.yaml, README, DOCS, and Web UI
+- **Rename**: app display name changed to "JARVIS for Home Assistant" across config.yaml, README, DOCS, and Web UI
 
 ## [1.7.7] - 2026-04-19
 - **Timezone dropdown**: replaced free-text input with a grouped `<select>` covering ~60 IANA timezones across Europe, Americas, Asia, Africa, and Pacific; legacy free-text values are preserved as a custom option if not found in the list
 
 ## [1.7.6] - 2026-04-19
-- **Timezone setting for scheduled tasks**: new `timezone` field in Settings → DRADIS (default `UTC`). Accepts any IANA timezone name (e.g. `Europe/Rome`). Applied to `CronTrigger.from_crontab()` in both the scheduler (`main.py`) and the validation endpoint — cron expressions are now interpreted in the configured timezone, not the container's system timezone
+- **Timezone setting for scheduled tasks**: new `timezone` field in Settings → JARVIS (default `UTC`). Accepts any IANA timezone name (e.g. `Europe/Rome`). Applied to `CronTrigger.from_crontab()` in both the scheduler (`main.py`) and the validation endpoint — cron expressions are now interpreted in the configured timezone, not the container's system timezone
 - Invalid timezone names are rejected with HTTP 400 on settings save
 - `_serverTz` in the UI is updated immediately on settings save so the cron label reflects the new timezone without reloading
 - Documentation updated in `DOCS.md` and Web UI Documentation panel
@@ -1390,7 +1420,7 @@ Both invariants are enforced by tests, including an exhaustive sweep proving no 
 - `README.md` simplified to a feature overview pointing to the Documentation tab
 
 ## [1.7.2] - 2026-04-19
-- **Fix agent label**: `gcal_metrics` now receives a `(None, 0)` marker on every calendar tool call (not only when sub-agent runs), so the label correctly shows `🤖 DRADIS · Google Calendar` regardless of which tool was used; `None` entries are skipped when displaying metrics
+- **Fix agent label**: `gcal_metrics` now receives a `(None, 0)` marker on every calendar tool call (not only when sub-agent runs), so the label correctly shows `🤖 JARVIS · Google Calendar` regardless of which tool was used; `None` entries are skipped when displaying metrics
 - **Add `delete_calendar_event` tool**: the agent can now actually delete events instead of hallucinating confirmation; requires the event ID returned by `get_calendar_events`
 - `get_calendar_events` now includes the event ID `[id]` in each line so the agent can reference it for deletion
 - `GCAL_HIDDEN_INSTRUCTIONS` updated with delete trigger phrases and an explicit rule: never confirm a deletion without calling the tool
@@ -1403,14 +1433,14 @@ Both invariants are enforced by tests, including an exhaustive sweep proving no 
 - Replaced deprecated `asyncio.get_event_loop()` with `asyncio.get_running_loop()` inside async tool functions
 
 ## [1.7.0] - 2026-04-19
-- **Google Calendar — improved OAuth flow**: browser now redirects back to DRADIS automatically after authorization (no URL to copy); FastAPI `/gcalauth/callback` captures the code via `asyncio.Event`; URL-paste fallback still supported for HA on a separate device
+- **Google Calendar — improved OAuth flow**: browser now redirects back to JARVIS automatically after authorization (no URL to copy); FastAPI `/gcalauth/callback` captures the code via `asyncio.Event`; URL-paste fallback still supported for HA on a separate device
 - **Google Calendar — sub-agent**: raw Calendar API response is now processed by a configurable LLM sub-agent (same pattern as Weather) before being returned to the main agent
 - **Google Calendar — model/provider/metrics**: new settings `gcal_provider`, `gcal_model`, `gcal_instructions`, `gcal_show_metrics`; Web UI panel now has provider dropdown, model selector with 🔄 + ⚡ speed test, instructions textarea, and metrics toggle
-- Agent label shows `🤖 DRADIS · Google Calendar` when the calendar sub-agent is invoked
+- Agent label shows `🤖 JARVIS · Google Calendar` when the calendar sub-agent is invoked
 - Web UI setup guide updated to reflect the simplified 10-step flow (step 9 is now automatic)
 
 ## [1.6.0] - 2026-04-19
-- Added **Google Calendar** integration: DRADIS can read and create events on the user's primary Google Calendar
+- Added **Google Calendar** integration: JARVIS can read and create events on the user's primary Google Calendar
 - Two tools: `get_calendar_events(days_ahead)` and `create_calendar_event(title, start_datetime, end_datetime, description)`
 - OAuth2 authentication via `/gcalauth` Telegram command: sends auth URL, user grants access in browser, pastes the redirect URL back — token saved to `/data/google_calendar_token.json` and auto-refreshed
 - `google_client_id` (str) and `google_client_secret` (password) added to the app Configuration tab
@@ -1419,7 +1449,7 @@ Both invariants are enforced by tests, including an exhaustive sweep proving no 
 - `google-auth-oauthlib` and `google-api-python-client` added to `requirements.txt`
 
 ## [1.5.0] - 2026-04-19
-- Added **Scheduled Tasks**: create recurring tasks from the Web UI that DRADIS executes automatically via cron schedule
+- Added **Scheduled Tasks**: create recurring tasks from the Web UI that JARVIS executes automatically via cron schedule
 - Each task has a name, enable toggle, cron expression, and instruction text sent to the main agent
 - Agent automatically selects the right tools (Web Search, Weather) based on the instruction content — same logic as regular Telegram messages
 - Results are delivered to the configured Telegram chat with a label identifying the task name
@@ -1430,7 +1460,7 @@ Both invariants are enforced by tests, including an exhaustive sweep proving no 
 - `apscheduler` added to `requirements.txt`
 
 ## [1.4.0] - 2026-04-19
-- Added **Voice sub-agent**: DRADIS now handles Telegram voice messages (OGG audio) by transcribing them via the Groq Whisper API before passing the text to the main agent
+- Added **Voice sub-agent**: JARVIS now handles Telegram voice messages (OGG audio) by transcribing them via the Groq Whisper API before passing the text to the main agent
 - Default model: `whisper-large-v3-turbo` (same as in agno-agent reference implementation)
 - New settings: `voice_enabled` (default: `false`), `voice_model`, `voice_language` (default: `it`), `voice_send_transcription` (default: `true`), `voice_metrics` (default: `false`)
 - **Groq API key required** to enable the Voice agent — enforced at both backend (`PUT /api/settings` returns 400 if key absent) and frontend (Enabled toggle disabled with warning banner when key not configured)
@@ -1447,7 +1477,7 @@ Both invariants are enforced by tests, including an exhaustive sweep proving no 
 ## [1.3.0] - 2026-04-19
 - Multi-provider LLM support: OpenRouter, OpenAI, GitHub Models, Gemini, Groq
 - Each provider has its own API key field in the HA Configuration tab (`openai_api_key`, `github_token`, `gemini_api_key`, `groq_api_key`)
-- Provider dropdown in Web UI (DRADIS, Web Search, Weather panels) now dynamically loads models for the selected provider via the new `GET /api/models?provider=` endpoint
+- Provider dropdown in Web UI (JARVIS, Web Search, Weather panels) now dynamically loads models for the selected provider via the new `GET /api/models?provider=` endpoint
 - Speed test (`⚡`) works across all providers via new `POST /api/speedtest?provider=` endpoint
 - Changing the provider clears the model list and shows a hint to reload
 - Settings key `openrouter_model` renamed to `model` (auto-migrated on first load)
@@ -1460,13 +1490,13 @@ Both invariants are enforced by tests, including an exhaustive sweep proving no 
 - Settings key renames (persisted JSON): `istruzioni_agente`→`agent_instructions`, `mostra_metriche`→`show_metrics`, `memoria_attiva`→`history_enabled`, `num_conversazioni`→`history_depth`, `messaggio_avvio`→`startup_message`, `ws_abilitato`→`ws_enabled`, `ws_modello`→`ws_model`, `ws_istruzioni`→`ws_instructions`, `ws_mostra_metriche`→`ws_show_metrics`, `meteo_*`→`weather_*`
 - AgentPayload field renames: `modello`→`model`, `istruzioni`→`instructions`, `attivo`→`active`
 - "Meteo" sub-agent renamed to "Weather" throughout (UI, code, docs)
-- Documentation panel updated: removed stale `/openrouter_model_test` and `/dradis_model_set` commands (removed in v0.7.0), added API key acquisition steps with links
+- Documentation panel updated: removed stale `/openrouter_model_test` and `/jarvis_model_set` commands (removed in v0.7.0), added API key acquisition steps with links
 - README updated: sidebar section names translated, API key guide added
 - Open-Meteo geocoding language parameter changed from `"it"` to `"en"`
 
 ## [1.1.0] - 2026-04-19
 - Added **Weather sub-agent** powered by Open-Meteo (free, no API key required)
-- DRADIS automatically calls `get_weather` when the user asks about weather, forecasts, temperature, rain, or wind
+- JARVIS automatically calls `get_weather` when the user asks about weather, forecasts, temperature, rain, or wind
 - Geocoding via Open-Meteo geocoding API (city name → lat/lon); 3-day forecast with current conditions
 - New sidebar item **Weather** in Web UI (same pattern as Web Search): enabled toggle, connection test, LLM provider/model selector with 🔄 load and ⚡ speed test, additional instructions, show metrics toggle
 - New settings keys: `weather_enabled`, `weather_provider`, `weather_model`, `weather_instructions`, `weather_show_metrics`
@@ -1477,7 +1507,7 @@ Both invariants are enforced by tests, including an exhaustive sweep proving no 
 ## [1.0.0] - 2026-04-19
 - Fully redesigned Web UI: replaced horizontal tab bar with a vertical left sidebar (Open WebUI style)
 - Applied Home Assistant dark theme: primary background `#111111`, cards `#1c1c1c`, blue accent `#03a9f4`
-- Sidebar with three sections: **Settings** (DRADIS config), **Agents** (Web Search + custom agents from `agents.json`), **Other** (Documentation)
+- Sidebar with three sections: **Settings** (JARVIS config), **Agents** (Web Search + custom agents from `agents.json`), **Other** (Documentation)
 - Removed the "Sub-agents" tab: each agent is now a direct sidebar item with a green/grey dot indicating its active state
 - Web Search dot in sidebar updates automatically on save and on settings load
 - All existing logic (forms, API calls, speed test, save) unchanged
@@ -1489,11 +1519,11 @@ Both invariants are enforced by tests, including an exhaustive sweep proving no 
 - Fixed bug: saving Settings tab was overwriting Web Search settings with defaults. The save payload now merges with current server settings, preserving all `ws_*` fields.
 
 ## [0.9.1] - 2026-04-18
-- Telegram `/help` command renamed to `/info`; now shows status of all agents: DRADIS (provider, model, metrics, history), Web Search (enabled/disabled, model), and any configured sub-agents (active status, model)
+- Telegram `/help` command renamed to `/info`; now shows status of all agents: JARVIS (provider, model, metrics, history), Web Search (enabled/disabled, model), and any configured sub-agents (active status, model)
 - Web Search tab: added ⚡ speed test button (same behaviour as Settings tab — enabled after loading models, sorted fastest first with tok/s tags)
 
 ## [0.9.0] - 2026-04-18
-- Every response now includes a `🤖 Agents: DRADIS` label (or `🤖 Agents: DRADIS · Web Search` when web search is invoked) appended as italic text at the end of the reply
+- Every response now includes a `🤖 Agents: JARVIS` label (or `🤖 Agents: JARVIS · Web Search` when web search is invoked) appended as italic text at the end of the reply
 - Removed persistent user memory: `user_memory.json`, rule-based extraction, `[MEMORY:]` tag mechanism, and `build_system_prompt(memory)` — users configure name/preferences directly in Agent instructions
 - Removed Telegram commands `/memory` and `/clear_memory`
 - `build_system_prompt()` simplified to inject only current date + agent instructions
@@ -1507,28 +1537,28 @@ Both invariants are enforced by tests, including an exhaustive sweep proving no 
 - Fixed web search returning stale results: Tavily now called with `topic="news"` and `days=30` to prioritise recent content
 
 ## [0.8.1] - 2026-04-18
-- Fixed metrics: WS metrics now collected via a shared list instead of being sent immediately; `handle_message()` sends a single combined message with labelled sections (🔍 Web Search / 🤖 DRADIS) at the end of each turn
+- Fixed metrics: WS metrics now collected via a shared list instead of being sent immediately; `handle_message()` sends a single combined message with labelled sections (🔍 Web Search / 🤖 JARVIS) at the end of each turn
 
 ## [0.8.0] - 2026-04-18
-- Added Web Search sub-agent powered by Tavily: DRADIS can now delegate web searches to a dedicated sub-agent with its own LLM (provider + model configurable independently)
+- Added Web Search sub-agent powered by Tavily: JARVIS can now delegate web searches to a dedicated sub-agent with its own LLM (provider + model configurable independently)
 - New `tavily_api_key` field in app Configuration tab (type: password)
 - New "Web Search" tab in the Web UI with: enabled toggle, Tavily connection test button, LLM provider/model selector (with 🔄 load), additional instructions textarea, show metrics toggle
-- `WS_HIDDEN_INSTRUCTIONS` injected into DRADIS system prompt when web search is enabled — tells the orchestrator when to call `search_web` (not visible in UI)
-- Web search metrics sent as a separate Telegram message prefixed with 🔍 (same pattern as DRADIS metrics)
+- `WS_HIDDEN_INSTRUCTIONS` injected into JARVIS system prompt when web search is enabled — tells the orchestrator when to call `search_web` (not visible in UI)
+- Web search metrics sent as a separate Telegram message prefixed with 🔍 (same pattern as JARVIS metrics)
 - `create_agent()` now accepts optional `tools` parameter
 - New settings keys: `ws_enabled`, `ws_provider`, `ws_model`, `ws_instructions`, `ws_show_metrics`
 - New backend endpoint `POST /api/websearch-test` for connection validation
 
 ## [0.7.0] - 2026-04-18
-- Removed `/openrouter_model_test` and `/dradis_model_set` Telegram commands — these commands had persistent bugs and the feature can be managed entirely from the Web UI
+- Removed `/openrouter_model_test` and `/jarvis_model_set` Telegram commands — these commands had persistent bugs and the feature can be managed entirely from the Web UI
 - Removed associated helpers: `_fetch_candidate_models`, `_measure_tok_s`, `_run_speedtest`, `_callback_set_model`, `_last_test_results`
 - Removed `InlineKeyboardButton`, `InlineKeyboardMarkup`, `CallbackQueryHandler` imports (no longer needed)
 - Cleaned up error messages in `handle_message` that referenced the removed commands
 
 ## [0.6.0] - 2026-04-18
-- Fixed root cause of apparent `/dradis_model_set` failure: when a newly selected model returns tool-call-only responses (no text), `handle_message` was silently dropping the message — user perceived this as the model not having changed. Now shows an explicit warning with the model name and a hint to switch models.
+- Fixed root cause of apparent `/jarvis_model_set` failure: when a newly selected model returns tool-call-only responses (no text), `handle_message` was silently dropping the message — user perceived this as the model not having changed. Now shows an explicit warning with the model name and a hint to switch models.
 - Added try/except around `agent.arun()` in `handle_message`: API errors (rate limit, model unavailable, etc.) now produce a visible `❌ Model error` message instead of silently failing.
-- Added `print("[DRADIS] Using model: ...")` in `handle_message` so every request logs the active model for debugging.
+- Added `print("[JARVIS] Using model: ...")` in `handle_message` so every request logs the active model for debugging.
 - Refactored `_callback_set_model`: removed the early `query.answer()` and instead call `query.answer(text=...)` AFTER the save — gives the user immediate Telegram popup feedback ("✅ ModelName") confirming the model was set, even if the subsequent `edit_message_text` fails.
 - `_callback_set_model` error path also calls `query.answer(text=..., show_alert=True)` so errors are visible as an alert popup, not just silently logged.
 
@@ -1537,18 +1567,18 @@ Both invariants are enforced by tests, including an exhaustive sweep proving no 
 - Guarded `reply_text` in `handle_message` to skip sending empty messages when content is `None`/empty
 
 ## [0.5.8] - 2026-04-17
-- Fixed `/dradis_model_set` callback not changing the model: results were stored in a `dict[chat_id → list]` but callback queries don't reliably expose `effective_chat` in all PTB versions — replaced with a simple global `list` (single-user bot, no per-chat key needed)
+- Fixed `/jarvis_model_set` callback not changing the model: results were stored in a `dict[chat_id → list]` but callback queries don't reliably expose `effective_chat` in all PTB versions — replaced with a simple global `list` (single-user bot, no per-chat key needed)
 - Fixed descriptions still saying "≥30B" after lowering the Telegram test threshold to ≥14B (README, inline docs, command description); the Web UI filter remains ≥30B independently
 - `save_settings` call is now done before `edit_message_text` so the model is always saved even if the Telegram edit fails
 
 ## [0.5.7] - 2026-04-17
-- Fixed `/dradis_model_set` callback doing nothing: model names containing HTML special characters (`<`, `>`, `&`) were breaking the HTML reply and Telegram rejected it silently — added `html.escape()` on all model names/IDs before inserting into HTML messages
+- Fixed `/jarvis_model_set` callback doing nothing: model names containing HTML special characters (`<`, `>`, `&`) were breaking the HTML reply and Telegram rejected it silently — added `html.escape()` on all model names/IDs before inserting into HTML messages
 - Added try/except with logging to `_callback_set_model` so errors are visible in logs instead of being swallowed
 - Fixed speed test returning fewer than 5 results: lowered `_SPEEDTEST_MIN_B` from 30B to 14B to match the reference implementation and ensure enough candidates are tested
 
 ## [0.5.6] - 2026-04-17
 - New Telegram command `/openrouter_model_test`: fetches all free ≥30B tool-calling models from OpenRouter, speed-tests them in parallel (tok/s metric, same logic as Web UI), returns top 5 sorted fastest first
-- New Telegram command `/dradis_model_set`: shows inline keyboard buttons with last speed-test results; tapping a button immediately writes the chosen model to `dradis_settings.json`
+- New Telegram command `/jarvis_model_set`: shows inline keyboard buttons with last speed-test results; tapping a button immediately writes the chosen model to `jarvis_settings.json`
 - Added `CallbackQueryHandler` for `set_model:*` callbacks
 - Added `httpx` and `InlineKeyboardButton/InlineKeyboardMarkup` imports to `main.py`
 - `COMMANDS` list updated — `/menu` and Telegram autocomplete include the new commands
@@ -1575,7 +1605,7 @@ Both invariants are enforced by tests, including an exhaustive sweep proving no 
 
 ## [0.5.3] - 2026-04-17
 - Fixed Telegram commands not updating: removed `post_init` (exceptions there are silently swallowed); commands are now registered explicitly after `start_polling()` with try/except and log confirmation
-- Added `[DRADIS] show_metrics=...` log line on every message to diagnose metrics state
+- Added `[JARVIS] show_metrics=...` log line on every message to diagnose metrics state
 
 ## [0.5.2] - 2026-04-17
 - **Critical fix**: Web UI API calls were using root-relative paths (`/api/...`) which hit the HA API instead of the app backend when accessed via HA Ingress. All fetch calls now use `API_BASE` computed from `window.location.pathname`, so they correctly resolve through the ingress proxy regardless of the access path.
@@ -1591,15 +1621,15 @@ Both invariants are enforced by tests, including an exhaustive sweep proving no 
 
 ## [0.5.0] - 2026-04-17
 - HA Configuration tab now holds only API keys and credentials; all runtime settings moved to Web UI
-- `read_settings()` reads exclusively from `/data/dradis_settings.json` (no longer falls back to `options.json` for runtime fields)
-- Default settings written to `/data/dradis_settings.json` automatically on first start
+- `read_settings()` reads exclusively from `/data/jarvis_settings.json` (no longer falls back to `options.json` for runtime fields)
+- Default settings written to `/data/jarvis_settings.json` automatically on first start
 - Added `provider` field to Web UI settings (saved and applied to agent `base_url`)
 - Documentation updated: removed non-key fields from HA Configuration table
 
 ## [0.4.0] - 2026-04-17
-- Web UI: added DRADIS Settings tab (instructions, model, provider, startup message, memory/metrics toggles, conversation history size)
+- Web UI: added JARVIS Settings tab (instructions, model, provider, startup message, memory/metrics toggles, conversation history size)
 - Web UI: added Documentation tab with inline reference
-- DRADIS settings now editable from Web UI and persisted in `/data/dradis_settings.json` (overrides HA options)
+- JARVIS settings now editable from Web UI and persisted in `/data/jarvis_settings.json` (overrides HA options)
 - Fixed startup Telegram message not being sent after 0.3.0 architecture change (moved send after `start_polling`)
 - Fixed persistent memory: added `fsync`, error handling, and directory check on write
 - Removed unused `lingua` config field
@@ -1640,7 +1670,7 @@ Both invariants are enforced by tests, including an exhaustive sweep proving no 
 - Improved Telegram output: Markdown → HTML conversion (`**bold**`, `*italic*`, `` `code` ``)
 
 ## [0.1.4] - 2026-04-17
-- Added `startup_message` option in config.yaml (default: "✅ DRADIS online and ready.")
+- Added `startup_message` option in config.yaml (default: "✅ JARVIS online and ready.")
 
 ## [0.1.3] - initial
 - Telegram message on app startup

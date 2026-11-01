@@ -2,7 +2,7 @@
 
 ## Overview (v3.0)
 
-DRADIS is **one agent** with a **flat set of tools** — no coordinator, no sub-agents, no orchestration framework. On each message the model is called with the system prompt, the conversation and the selected tool schemas; when it requests a tool the runtime runs the function, feeds the result back, and loops until a plain-text answer is produced.
+JARVIS is **one agent** with a **flat set of tools** — no coordinator, no sub-agents, no orchestration framework. On each message the model is called with the system prompt, the conversation and the selected tool schemas; when it requests a tool the runtime runs the function, feeds the result back, and loops until a plain-text answer is produced.
 
 **Why no framework:** v3.0 removed **agno**. A probe on Groq's `gpt-oss-120b` measured a raw `/chat/completions` request with 8 tool schemas at ~800 prompt tokens, versus ~8800 through agno — the framework added ~8000 tokens per request, making the 8K free-tier limit unreachable. The runtime now sends only what's needed.
 
@@ -11,7 +11,7 @@ DRADIS is **one agent** with a **flat set of tools** — no coordinator, no sub-
 ## Source Layout
 
 ```
-dradis/
+jarvis/
 ├── main.py                  # Entry point — wires all components together
 ├── core.py                  # run_agent() tool-calling loop over the openai SDK (no agno)
 ├── car_mode.py              # Pure sanitiser: any message → prose CarPlay can read aloud (no I/O)
@@ -65,7 +65,7 @@ dradis/
         ├── tools.py         # Google OAuth callbacks, /api/websearch-test, /api/weather-test
         └── assist.py        # /api/assist (called by the HA integration) + HA Assist panel routes
 
-ha_integration/dradis/       # Home Assistant integration: config flow + DRADIS conversation agent
+ha_integration/jarvis/       # Home Assistant integration: config flow + JARVIS conversation agent
 ```
 
 ## Token Budget
@@ -87,11 +87,11 @@ A turn re-sends its whole transcript on every tool round, so the cost is cumulat
 
 ## Fallback Model
 
-DRADIS runs on one main model. If a call fails (API error, rate limit) or returns empty content, `run_dradis()` in `bot/state.py` retries once on the configured **fallback** model/provider and posts `⚠️ fallback triggered — <error>` to Telegram. If the fallback also fails, a `❌ Both … failed` notification is sent. Leaving the fallback model blank disables the retry.
+JARVIS runs on one main model. If a call fails (API error, rate limit) or returns empty content, `run_jarvis()` in `bot/state.py` retries once on the configured **fallback** model/provider and posts `⚠️ fallback triggered — <error>` to Telegram. If the fallback also fails, a `❌ Both … failed` notification is sent. Leaving the fallback model blank disables the retry.
 
 ## Scheduling
 
-DRADIS uses **APScheduler** (`AsyncIOScheduler`) for cron-based jobs. Both task and monitor jobs share the same scheduler instance. Cron wrappers (`_cron_task`, `_cron_monitor`) use `asyncio.run_coroutine_threadsafe(coro, _main_loop)` to ensure coroutines always run in the correct event loop, regardless of how APScheduler dispatches them.
+JARVIS uses **APScheduler** (`AsyncIOScheduler`) for cron-based jobs. Both task and monitor jobs share the same scheduler instance. Cron wrappers (`_cron_task`, `_cron_monitor`) use `asyncio.run_coroutine_threadsafe(coro, _main_loop)` to ensure coroutines always run in the correct event loop, regardless of how APScheduler dispatches them.
 
 Live monitors run as persistent asyncio tasks — no cron, no polling. They connect on startup (or on save), listen for push events, and reconnect automatically on disconnect.
 
@@ -100,7 +100,7 @@ Live monitors run as persistent asyncio tasks — no cron, no polling. They conn
 ```
 User (Telegram)
   → handle_message()                  [bot/handlers.py]
-  → run_dradis(question, settings)    [bot/state.py]
+  → run_jarvis(question, settings)    [bot/state.py]
     → build_tools(settings, None)     [bot/state.py]  # all available tools
     → run_agent(system, prompt, tools, model, provider)   [core.py]
         loop: model → tool_calls? → run fn → feed result → repeat → final text
@@ -121,7 +121,7 @@ APScheduler (cron fire)
 ## Data Flow — HA Assist (voice)
 
 1. The voice assistant's pipeline tries Home Assistant's local intents first (*Prefer handling commands locally*): home commands end there.
-2. Anything else reaches the **DRADIS integration** in HA, which calls `POST /api/assist` on the add-on with the text, language and `device_id`.
+2. Anything else reaches the **JARVIS integration** in HA, which calls `POST /api/assist` on the add-on with the text, language and `device_id`.
 3. `web/routes/assist.py` checks the Bearer token, then:
    - a **direct command** (`control.match_radar` / `match_stations`) runs `/rain`, `/storm` or `/stations` without the model;
    - otherwise `state.chat_turn()` runs the same turn as a Telegram message (all tools, shared history), with the origin (`source=assist`, `device_id`) in `state.CHANNEL`.

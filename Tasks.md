@@ -1,10 +1,10 @@
 # Tasks
 
-LLM Scheduled Tasks let you automate recurring DRADIS actions on a cron schedule. Tasks are stored in `/data/tasks.json`.
+LLM Scheduled Tasks let you automate recurring JARVIS actions on a cron schedule. Tasks are stored in `/data/tasks.json`.
 
 ## How It Works
 
-When a task fires, its **Instructions** field is sent to the DRADIS agent exactly as if you had typed them in Telegram. DRADIS runs as a single agent on the main model with the **tools** you selected for the task, and calls whichever ones it needs. The result is delivered to your Telegram chat with a label identifying the task name.
+When a task fires, its **Instructions** field is sent to the JARVIS agent exactly as if you had typed them in Telegram. JARVIS runs as a single agent on the main model with the **tools** you selected for the task, and calls whichever ones it needs. The result is delivered to your Telegram chat with a label identifying the task name.
 
 Cron jobs reload immediately on save/delete — no add-on restart required.
 
@@ -19,7 +19,7 @@ Each task has a **Tools** setting:
 | **All available tools** (default) | Attaches every enabled + authenticated tool. |
 | **Selected tools** | Tick exactly the tools the task needs, grouped by capability. |
 
-For example, a *mail → calendar* task should select just `get_unread_emails` and `create_calendar_event`. A completion cap (**Settings → DRADIS → Max completion tokens**, default 2048) is also applied. Use **Settings → DRADIS → TPM probe** (🔬) to see how many prompt tokens the current model costs per tool.
+For example, a *mail → calendar* task should select just `get_unread_emails` and `create_calendar_event`. A completion cap (**Settings → JARVIS → Max completion tokens**, default 2048) is also applied. Use **Settings → JARVIS → TPM probe** (🔬) to see how many prompt tokens the current model costs per tool.
 
 ## Creating a Task
 
@@ -31,7 +31,7 @@ Click `+` in the **Tasks** sidebar header.
 | Enabled | Green dot in sidebar when active. |
 | Schedule preset | Common schedules: Every minute, Every hour, Daily at 8:00, Daily at 20:00, Every Monday at 9:00, Weekdays 9–18 every hour. |
 | Cron expression | 5-part cron (minute hour day month weekday). Editing it directly sets the preset to "Custom…" and shows a live human-readable description + next fire time. |
-| Instructions | What DRADIS should do. Written in natural language — the agent selects tools automatically. |
+| Instructions | What JARVIS should do. Written in natural language — the agent selects tools automatically. |
 
 ## Cron Reference
 
@@ -54,7 +54,7 @@ Click `+` in the **Tasks** sidebar header.
 | Every Monday at 09:00 | `0 9 * * 0` |
 | Weekdays 09–18 every hour | `0 9-18 * * 0-4` |
 
-The timezone is configured in **Settings → DRADIS → Timezone for scheduled tasks** (default UTC).
+The timezone is configured in **Settings → JARVIS → Timezone for scheduled tasks** (default UTC).
 
 ## Testing a Task
 

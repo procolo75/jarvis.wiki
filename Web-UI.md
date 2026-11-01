@@ -1,16 +1,16 @@
 # Web UI
 
-The DRADIS Web UI is accessible directly from the Home Assistant sidebar via HA Ingress — no external port or network configuration required.
+The JARVIS Web UI is accessible directly from the Home Assistant sidebar via HA Ingress — no external port or network configuration required.
 
 The UI uses a **vertical left sidebar** with collapsible sections: **Settings**, **Tools**, **Tasks**, **Scheduled Monitors**, **Live Monitors**, and **HA Monitors**. All sections except Settings are collapsed by default — click any header to expand it.
 
-> **v3.0:** DRADIS is one agent on the main model. The former per-capability model selectors are gone — capabilities are just tools, enabled and authenticated under **Tools**.
+> **v3.0:** JARVIS is one agent on the main model. The former per-capability model selectors are gone — capabilities are just tools, enabled and authenticated under **Tools**.
 
 ---
 
-## Settings → DRADIS
+## Settings → JARVIS
 
-Runtime settings for the DRADIS agent. Saved to `/data/dradis_settings.json`, effective on the next message (no restart).
+Runtime settings for the JARVIS agent. Saved to `/data/jarvis_settings.json`, effective on the next message (no restart).
 
 | Field | Default | Description |
 |-------|---------|-------------|
@@ -18,15 +18,15 @@ Runtime settings for the DRADIS agent. Saved to `/data/dradis_settings.json`, ef
 | Model | *(see below)* | Main model. Click 🔄 to fetch models, ⚡ to speed-test (tok/s) and keep the top 5. |
 | Fallback Provider | *(blank)* | Provider used when the primary call fails. |
 | Fallback Model | *(blank)* | Model to retry with on API error. Blank = no fallback. |
-| Agent instructions | `You are DRADIS, a versatile AI assistant.` | System prompt — role, behaviour, persistent facts about you. |
-| Startup message | `✅ DRADIS online and ready.` | Telegram message sent when the add-on starts. |
+| Agent instructions | `You are JARVIS, a versatile AI assistant.` | System prompt — role, behaviour, persistent facts about you. |
+| Startup message | `✅ JARVIS online and ready.` | Telegram message sent when the add-on starts. |
 | Conversation history | `true` | Prepend the last N exchanges as context. |
 | Conversation history depth | `2` | Past exchanges kept in context (resets on restart). Scheduled task answers are kept too. |
 | Max completion tokens | `2048` | Caps the reply (`max_tokens`) so prompt+reply fit the context window. Keep 2048 for Groq 8K. |
 | Sampling temperature | `0.2` | Low keeps the number of tool rounds — and so the token cost of a task — the same on every run. |
 | Max tool rounds | `3` | How many times the model may call tools before it must answer. Every round re-sends the whole conversation. |
 | Log token usage | `off` | When on, appends `🔢 in N · out N` to every chat and task reply. |
-| Log tools used | `off` | When on, appends `🔧 tool1, tool2` (the tools DRADIS called that turn) to every chat and task reply. |
+| Log tools used | `off` | When on, appends `🔧 tool1, tool2` (the tools JARVIS called that turn) to every chat and task reply. |
 | Report tool failures | `on` | Sends a `⚠️` Telegram message naming any tool that failed, ahead of the reply. Not suppressed in Car Mode. |
 | Timezone | `UTC` | Timezone for all cron expressions. |
 
@@ -36,7 +36,7 @@ Runtime settings for the DRADIS agent. Saved to `/data/dradis_settings.json`, ef
 
 ## Settings → Providers
 
-The plan behind each API key (keys stay in the add-on Configuration tab; 🟢 = configured). DRADIS sizes every request to the tightest of the model's window and these limits, for primary and fallback separately.
+The plan behind each API key (keys stay in the add-on Configuration tab; 🟢 = configured). JARVIS sizes every request to the tightest of the model's window and these limits, for primary and fallback separately.
 
 | Field | Default | Description |
 |-------|---------|-------------|
@@ -48,7 +48,7 @@ Cloudflare Workers AI bills *Neurons* against a daily allowance (10,000 free) in
 
 ## Settings → Car Mode
 
-DRADIS messages are built to be **looked at**: an icon on every line, bold text, abbreviated units, `·` and `—` between facts, and a radar chart attached to weather alerts. Behind the wheel that format breaks down — CarPlay announces emoji by name, spells `45°` and `2/4` as symbols, reads URLs character by character, and often says nothing beyond "Image" when a photo is attached.
+JARVIS messages are built to be **looked at**: an icon on every line, bold text, abbreviated units, `·` and `—` between facts, and a radar chart attached to weather alerts. Behind the wheel that format breaks down — CarPlay announces emoji by name, spells `45°` and `2/4` as symbols, reads URLs character by character, and often says nothing beyond "Image" when a photo is attached.
 
 With Car Mode on, every alert, scheduled report and chat answer is rewritten as plain spoken prose: icons, markup and links removed, coordinates and record ids dropped, units spelled out (`12 km/h` → *12 chilometri orari*), compass points expanded (`O` → *ovest*), ratios turned into words (`Anello 2/4` → *Anello 2 su 4*), dates spelled out (`21/08/2026 14:32` → *21 agosto 2026 14:32*), and lines joined into sentences. Monitors keep their own configured language.
 
@@ -77,20 +77,20 @@ The sidebar dot shows whether Car Mode is still on.
 
 ## Settings → HA Assist
 
-DRADIS as the conversation agent of your Home Assistant voice assistant — setup, what you can say, direct commands, the speaker and live monitors that speak are all on the **[[HA Assist|HA-Assist]]** page.
+JARVIS as the conversation agent of your Home Assistant voice assistant — setup, what you can say, direct commands, the speaker and live monitors that speak are all on the **[[HA Assist|HA-Assist]]** page.
 
 
 | Field | Description |
 |---|---|
-| Enabled | Off → DRADIS refuses requests (HA says "DRADIS non risponde"). |
+| Enabled | Off → JARVIS refuses requests (HA says "JARVIS non risponde"). |
 | Copy each exchange to Telegram | "🎙️ question", the formatted answer with the chat footer, pictures (radar) and notices. Off by default. |
-| DRADIS commands | The control tools on/off, with their token cost. Direct commands follow the same switch. |
+| JARVIS commands | The control tools on/off, with their token cost. Direct commands follow the same switch. |
 | Default speaker | `assist_satellite.*` or `media_player.*` (🔄 reloads the list from HA). |
 | TTS engine | `tts.*`, needed only for a media player. |
 | Say a test sentence | Speaks on the selected speaker, saved or not. |
 | Status | Integration version, discovery, last question and how long it took. |
-| Test | Re-installs the integration if needed, announces DRADIS again and asks one question (not kept in the history). |
-| Show URL and token | For *Add integration → DRADIS*. Shown only through the add-on page (ingress). |
+| Test | Re-installs the integration if needed, announces JARVIS again and asks one question (not kept in the history). |
+| Show URL and token | For *Add integration → JARVIS*. Shown only through the add-on page (ingress). |
 
 ## Settings → MQTT / Home Assistant
 
@@ -107,9 +107,9 @@ Click **Test connection** to verify the broker is reachable.
 
 ## Settings → Positions
 
-A **position** is a phone DRADIS can follow. A Storm front or Rain front monitor selects one and then watches wherever *that* phone is, so while travelling it can tell you whether you are driving into the storm — or the rain — rather than away from it. Add one per phone — yours, another family member's — and give each a name you will recognise in an alert, because that name is what the alert is titled with.
+A **position** is a phone JARVIS can follow. A Storm front or Rain front monitor selects one and then watches wherever *that* phone is, so while travelling it can tell you whether you are driving into the storm — or the rain — rather than away from it. Add one per phone — yours, another family member's — and give each a name you will recognise in an alert, because that name is what the alert is titled with.
 
-Positions are stored under `positions` in `/data/dradis_settings.json`, and they all share **one** MQTT connection. Nothing connects until you add one.
+Positions are stored under `positions` in `/data/jarvis_settings.json`, and they all share **one** MQTT connection. Nothing connects until you add one.
 
 ### Publishing a phone's position (Home Assistant side)
 
@@ -176,7 +176,7 @@ Finally, raise the Companion app's location update frequency (*Settings → Comp
 
 [MeteoHub](https://meteohub.agenziaitaliameteo.it/) is Agenzia ItaliaMeteo's platform. It republishes about **5000 Italian ground stations** on a ten-minute cadence, free and without an account.
 
-Those stations are **rain gauges** — buckets that catch water. Everything else weather-shaped in DRADIS is a model or an inference: Open-Meteo is a forecast, the Protezione Civile radar works rainfall out from how the sky reflects a beam. This is the only source that measures it.
+Those stations are **rain gauges** — buckets that catch water. Everything else weather-shaped in JARVIS is a model or an inference: Open-Meteo is a forecast, the Protezione Civile radar works rainfall out from how the sky reflects a beam. This is the only source that measures it.
 
 It feeds two things: a 🌧️ **Rain front** monitor adds a line saying what the nearest gauge actually caught, and the [`/stations`](Telegram-Commands#stations) command reports the whole neighbourhood on demand. **It changes no decision** — not when an alert fires, not which ring it reports, not when the all-clear arrives. See [Live-Monitors → What the rain gauges measured](Live-Monitors#what-the-rain-gauges-measured) for why it is kept powerless on purpose.
 
@@ -191,7 +191,7 @@ It feeds two things: a 🌧️ **Rain front** monitor adds a line saying what th
 
 That matters because the failure that actually bites is not an unreachable service: it is a perfectly healthy one with no gauge within range of where you live. The alert line would then read *"no station"* forever and look like a bug. If the test reports no gauge, widen the radius or allow amateur networks.
 
-Data is licensed **CC BY 4.0** by Agenzia ItaliaMeteo and the network owners. The owning network is printed in every line DRADIS shows, which is what carries the attribution.
+Data is licensed **CC BY 4.0** by Agenzia ItaliaMeteo and the network owners. The owning network is printed in every line JARVIS shows, which is what carries the attribution.
 
 ---
 

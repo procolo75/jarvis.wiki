@@ -44,7 +44,7 @@ One credential covers Google Calendar, Gmail, and Google Tasks.
 
 1. Go to [console.cloud.google.com](https://console.cloud.google.com) and create or select a project
 2. **APIs & Services → Library** → enable the APIs you need: *Google Calendar API*, *Gmail API*, *Tasks API*
-3. **APIs & Services → OAuth consent screen** → choose **External** → fill in app name (e.g. *DRADIS*) and your email → save
+3. **APIs & Services → OAuth consent screen** → choose **External** → fill in app name (e.g. *JARVIS*) and your email → save
 4. Still in the consent screen → **Publishing status** → click **Publish app** → confirm
 
    > ⚠️ **This step is essential.** If the app stays in **Testing** mode, Google revokes the refresh token every 7 days. Publishing makes the token permanent. No Google review is required for personal use.
@@ -55,7 +55,7 @@ One credential covers Google Calendar, Gmail, and Google Tasks.
 
 **Part 2 — Authorize each service (run once per service):**
 
-- **Calendar**: send `/gcalauth` to the Telegram bot → click the link → sign in → grant access → browser redirects back to DRADIS automatically ✅
+- **Calendar**: send `/gcalauth` to the Telegram bot → click the link → sign in → grant access → browser redirects back to JARVIS automatically ✅
 - **Gmail**: send `/gmailauth` → same flow
 - **Tasks**: send `/gtasksauth` → same flow
 
@@ -68,7 +68,7 @@ All runtime data is stored in `/data/` (inside the add-on container — never ex
 | File | Description |
 |------|-------------|
 | `/data/options.json` | HA Configuration tab values |
-| `/data/dradis_settings.json` | Web UI settings (provider, model, agent options, etc.) |
+| `/data/jarvis_settings.json` | Web UI settings (provider, model, agent options, etc.) |
 | `/data/agents.json` | Legacy custom-agent definitions (unused in v3) |
 | `/data/tasks.json` | Scheduled LLM tasks |
 | `/data/monitors.json` | Scheduled monitors (thunderstorm, rain, seismic) |

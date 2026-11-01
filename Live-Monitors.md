@@ -313,12 +313,12 @@ Because one image covers all of Italy, a second monitor watching a different tow
 
 ### The radar is ten minutes behind
 
-Every radar image becomes available **about ten minutes after the moment it describes**. This is how the service works, not a delay inside DRADIS, and two things follow from it.
+Every radar image becomes available **about ten minutes after the moment it describes**. This is how the service works, not a delay inside JARVIS, and two things follow from it.
 
 - **Every message tells you when the radar looked**, not when the message was sent: `📡 Radar delle 17:00 (10 min fa)`. Anything else would fall apart the first time you looked out of the window.
 - **The monitor compensates.** Rain moving at 60 km/h has travelled 10 km since the picture was taken, so when the drift is measurable the geometry is shifted forward by exactly that before any distance is reported.
 
-DRADIS asks for a new image only when one is actually due — the schedule comes from the service's own declared cadence — so a cycle costs one small request plus one download.
+JARVIS asks for a new image only when one is actually due — the schedule comes from the service's own declared cadence — so a cycle costs one small request plus one download.
 
 ### How often it checks
 
@@ -338,7 +338,7 @@ This is the one thing rain can do that lightning cannot.
 
 Lightning is a scatter of individual strikes: you can see *where* they are, but a bag of dots has no direction of its own, so the Storm front has to infer the answer from how the bearing drifts over a quarter of an hour, and can only ever return a verdict — *hit* or *miss*.
 
-Rain on the radar is a **picture**. Compare two consecutive pictures, find how far the pattern has shifted, and you have measured the rain's actual speed and direction over the ground. DRADIS already knows your own speed and direction from the position you follow. With both, the meeting point is simple geometry rather than guesswork:
+Rain on the radar is a **picture**. Compare two consecutive pictures, find how far the pattern has shifted, and you have measured the rain's actual speed and direction over the ground. JARVIS already knows your own speed and direction from the position you follow. With both, the meeting point is simple geometry rather than guesswork:
 
 > Subtract your motion from the rain's motion, and you get how the two are closing on each other. From that comes **how many minutes** until the moment of closest approach, and **how many kilometres** apart you will be at that moment. Zero kilometres means it lands on you.
 
@@ -560,7 +560,7 @@ Language:     🇮🇹 Italiano
 
 ## ⚽ Football Betting
 
-Polls [football-betting-odds1.p.rapidapi.com](https://rapidapi.com/fluis.lacasse/api/football-betting-odds1) every 5 minutes at exact clock-aligned boundaries (:00, :05, :10, :15 … regardless of when DRADIS started). Sends a Telegram alert when all of the following conditions are met simultaneously in a live match:
+Polls [football-betting-odds1.p.rapidapi.com](https://rapidapi.com/fluis.lacasse/api/football-betting-odds1) every 5 minutes at exact clock-aligned boundaries (:00, :05, :10, :15 … regardless of when JARVIS started). Sends a Telegram alert when all of the following conditions are met simultaneously in a live match:
 
 1. Match is in the **2nd half** (`periodID == "3"`)
 2. Match minute falls inside one of the two enabled **minute windows** (defaults 55′–65′ and 75′–81′, both settable per monitor)

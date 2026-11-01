@@ -1,17 +1,17 @@
-# HA Assist — DRADIS on your voice assistant
+# HA Assist — JARVIS on your voice assistant
 
-Talk to DRADIS through **any Home Assistant voice assistant** (an Assist satellite, a modified Echo,
+Talk to JARVIS through **any Home Assistant voice assistant** (an Assist satellite, a modified Echo,
 a Voice PE…) exactly as you do in the Telegram chat: same model, same tools and the **same
 conversation history**. Ask aloud, follow up on Telegram, or the other way round.
 
 Home commands stay with Home Assistant. With **Prefer handling commands locally** on, HA's own
 intents handle "turn off the living room light" — instantly, with its exact names and aliases, no
-model involved — and only what HA does not understand is passed to DRADIS.
+model involved — and only what HA does not understand is passed to JARVIS.
 
 ```
 voice ──► HA Assist pipeline ──► HA local intents ── understood ──► HA acts (lights, switches…)
                                         │
-                                        └─ not understood ──► DRADIS integration ──► add-on /api/assist
+                                        └─ not understood ──► JARVIS integration ──► add-on /api/assist
                                                                                         │
                        ┌────────────────────────────────────────────────────────────────┘
                        ├─ /rain, /storm, /stations words ──► direct command (no model, no tokens)
@@ -22,14 +22,14 @@ voice ──► HA Assist pipeline ──► HA local intents ── understood 
 
 1. **Update** the add-on (not just rebuild: the new version asks for access to Home Assistant's
    config folder, the Supervisor API and the Home Assistant API, and only an update applies
-   permissions). DRADIS copies its integration to `/config/custom_components/dradis` and sends a
+   permissions). JARVIS copies its integration to `/config/custom_components/jarvis` and sends a
    Telegram message: *restart Home Assistant*.
 2. Restart Home Assistant.
-3. In the DRADIS Web UI, **Settings → 🎙️ HA Assist → Show URL and token**. The URL is
-   `http://<add-on hostname>:8099` — `http://local-dradis:8099` for a local add-on.
-4. *Settings → Devices & services → Add integration → **DRADIS*** and paste URL and token.
-   If *Discovered: DRADIS* appears instead, just confirm it: URL and token come with the discovery.
-5. *Settings → Voice assistants* → your assistant → **Conversation agent: DRADIS**, and turn on
+3. In the JARVIS Web UI, **Settings → 🎙️ HA Assist → Show URL and token**. The URL is
+   `http://<add-on hostname>:8099` — `http://local-jarvis:8099` for a local add-on.
+4. *Settings → Devices & services → Add integration → **JARVIS*** and paste URL and token.
+   If *Discovered: JARVIS* appears instead, just confirm it: URL and token come with the discovery.
+5. *Settings → Voice assistants* → your assistant → **Conversation agent: JARVIS**, and turn on
    **Prefer handling commands locally**.
 6. Back in the HA Assist panel: pick the **Default speaker** (and a **TTS engine** if it is a media
    player), **Save**, and press **Say a test sentence**.
@@ -38,7 +38,7 @@ voice ──► HA Assist pipeline ──► HA local intents ── understood 
 
 ### Anything — as in the chat
 
-Every question goes to DRADIS with all its tools and the shared history: "che tempo fa domani a
+Every question goes to JARVIS with all its tools and the shared history: "che tempo fa domani a
 Napoli?", "leggimi le ultime mail", "aggiungi un promemoria per domani alle 9", and then on Telegram
 "e dopodomani?".
 
@@ -68,9 +68,9 @@ Matched on the words before any model is involved (case, accents and punctuation
 - The exchange is kept in the shared history like any answer. In the Telegram copy the footer says
   `🔧 radar_now (direct)` or `🔧 station_readings (direct)`.
 
-### DRADIS commands — through the model, with exact names
+### JARVIS commands — through the model, with exact names
 
-With **DRADIS commands** on, the Telegram menu is available as tools, by voice and in the chat. The
+With **JARVIS commands** on, the Telegram menu is available as tools, by voice and in the chat. The
 model is given the **exact names** of your tasks and monitors as a closed list (an enum): it cannot
 invent a name or add a word to one.
 
@@ -106,9 +106,9 @@ station is named once with everything it measured. Car Mode's Telegram output is
 
 ## Speaking at any time — the speaker
 
-DRADIS can speak when nobody just asked: a task's result minutes later, a live monitor's alert.
+JARVIS can speak when nobody just asked: a task's result minutes later, a live monitor's alert.
 
-- **Where.** On the device that asked, when there is one: HA sends its `device_id`, DRADIS looks up
+- **Where.** On the device that asked, when there is one: HA sends its `device_id`, JARVIS looks up
   its entities and uses its `assist_satellite.*`, else its `media_player.*`. Otherwise the
   **Default speaker** from the panel.
 - **How.** Through Home Assistant's API (via the Supervisor):
@@ -120,7 +120,7 @@ DRADIS can speak when nobody just asked: a task's result minutes later, a live m
 - The call waits until the speech has been read (up to 3 minutes): Home Assistant answers an
   announcement only when it is over, and dropping the call earlier cancels it.
 - A speaker that is off or unreachable never breaks anything: the log says
-  `[DRADIS] Speaker: cannot speak: <error type>: …`.
+  `[JARVIS] Speaker: cannot speak: <error type>: …`.
 
 ## Live monitors that speak
 
@@ -136,27 +136,27 @@ Telegram delivery is unchanged and stays what the monitor tracks: the voice is f
 
 | Field | Description |
 |---|---|
-| Enabled | Off → DRADIS refuses requests (HA says "DRADIS non risponde"). |
+| Enabled | Off → JARVIS refuses requests (HA says "JARVIS non risponde"). |
 | Copy each exchange to Telegram | "🎙️ question", the formatted answer with the chat footer, pictures (radar) and notices. Off by default. |
-| DRADIS commands | The control tools on/off, with their token cost. Direct commands follow the same switch. |
+| JARVIS commands | The control tools on/off, with their token cost. Direct commands follow the same switch. |
 | Default speaker | `assist_satellite.*` or `media_player.*` (🔄 reloads the list from HA). |
 | TTS engine | `tts.*`, needed only for a media player. |
 | Say a test sentence | Speaks on the selected speaker, saved or not. |
 | Status | Integration version, discovery, last question and how long it took. |
-| Test | Re-installs the integration if needed, announces DRADIS again and asks one question (not kept in the history). |
-| Show URL and token | For *Add integration → DRADIS*. Shown only through the add-on page (ingress). |
+| Test | Re-installs the integration if needed, announces JARVIS again and asks one question (not kept in the history). |
+| Show URL and token | For *Add integration → JARVIS*. Shown only through the add-on page (ingress). |
 
 ## Under the hood
 
 | Piece | Where |
 |---|---|
-| HA integration (config flow + conversation agent) | `ha_integration/dradis/` — copied to `custom_components` by the add-on |
-| Install, token, discovery | `dradis/assist.py` — token in `/data/assist_token` |
+| HA integration (config flow + conversation agent) | `ha_integration/jarvis/` — copied to `custom_components` by the add-on |
+| Install, token, discovery | `jarvis/assist.py` — token in `/data/assist_token` |
 | Endpoint called by HA | `POST /api/assist` (`Authorization: Bearer <token>`) in `web/routes/assist.py` |
 | One chat turn, shared with Telegram | `bot/state.py: chat_turn()`; origin of the turn in `state.CHANNEL` |
 | Direct commands and control tools | `bot/control.py` (`match_radar`, `match_stations`, the five tools) |
-| Speaking | `dradis/speaker.py` |
-| Text for speech | `dradis/voice.py` |
+| Speaking | `jarvis/speaker.py` |
+| Text for speech | `jarvis/voice.py` |
 
 The integration waits up to 90 s for an answer — enough for a rate-limited provider's minute to roll
 over.

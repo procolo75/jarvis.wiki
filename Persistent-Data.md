@@ -5,9 +5,9 @@ All persistent data is stored in the Supervisor `/data/` folder, which survives 
 | File | Content |
 |------|---------|
 | `/data/options.json` | App configuration managed by HA (API keys, etc.) |
-| `/data/dradis_settings.json` | Runtime settings edited from the Web UI, plus the extra Telegram bots and the named positions |
+| `/data/jarvis_settings.json` | Runtime settings edited from the Web UI, plus the extra Telegram bots and the named positions |
 | `/data/agents.json` | Legacy custom-agent config (unused in v3) |
-| `/data/assist_token` | Secret the Home Assistant DRADIS integration sends to `/api/assist` (HA Assist). Created once. If deleted, a new one is created and announced at the next start, and the discovery updates the HA entry |
+| `/data/assist_token` | Secret the Home Assistant JARVIS integration sends to `/api/assist` (HA Assist). Created once. If deleted, a new one is created and announced at the next start, and the discovery updates the HA entry |
 | `/data/tasks.json` | Scheduled task configuration (managed from Web UI) |
 | `/data/monitors.json` | Scheduled monitor configuration (managed from Web UI) |
 | `/data/live_monitors.json` | Live monitor configuration (managed from Web UI) |
@@ -27,15 +27,15 @@ When **Conversation history** is enabled, the last N exchanges (configurable via
 
 A **scheduled task's answer** is kept in it too (`[Task 'Name']`, plain text, capped at 1500 characters), so you can reply to it. Monitor reports and live alerts are not.
 
-To give DRADIS persistent knowledge about the user (name, preferences, language, etc.), add it directly to the **Agent instructions** field in the Web UI Settings tab.
+To give JARVIS persistent knowledge about the user (name, preferences, language, etc.), add it directly to the **Agent instructions** field in the Web UI Settings tab.
 
 ---
 
 ## Token usage footer
 
-Replies carry no agent/tool footer in v3. When **Log token usage** is enabled (Settings → DRADIS), each chat and task reply ends with an italic token line:
+Replies carry no agent/tool footer in v3. When **Log token usage** is enabled (Settings → JARVIS), each chat and task reply ends with an italic token line:
 
 - `🔢 in 2450 · out 180` — input/output tokens for that turn (summed across all tool rounds) — when **Log token usage** is on
-- `🔧 web_search, get_weather` — the tools DRADIS called that turn (deduped) — when **Log tools used** is on
+- `🔧 web_search, get_weather` — the tools JARVIS called that turn (deduped) — when **Log tools used** is on
 
 Both toggles are independent; when both are on the two lines stack. When both are off, no footer is shown.

@@ -6,34 +6,34 @@
 Send a Telegram voice message:
 > 🎙️ *"Add a meeting with Marco on Friday at 3pm"*
 
-DRADIS transcribes the audio via Groq Whisper, interprets the request, creates the event in Google Calendar, and confirms via Telegram.
+JARVIS transcribes the audio via Groq Whisper, interprets the request, creates the event in Google Calendar, and confirms via Telegram.
 
 ---
 
 ## Weather query
 > *"What's the weather in Milan tomorrow?"*
 
-DRADIS calls the Weather tool (Open-Meteo, no API key needed) and replies with current conditions and a multi-day forecast including temperature, rain probability, wind, and UV index.
+JARVIS calls the Weather tool (Open-Meteo, no API key needed) and replies with current conditions and a multi-day forecast including temperature, rain probability, wind, and UV index.
 
 ---
 
 ## Web search
 > *"What are the latest Home Assistant announcements?"*
 
-DRADIS calls the Web Search tool (Tavily), retrieves up to 5 results, and sends a concise summarised answer.
+JARVIS calls the Web Search tool (Tavily), retrieves up to 5 results, and sends a concise summarised answer.
 
 ---
 
 ## Read a specific URL
 > *"Summarise this article: https://www.example.com/article"*
 
-DRADIS calls `read_url` directly via Jina Reader. The page content is fetched (max 8 000 characters) and analysed with its own model. No API key required, no extra LLM call.
+JARVIS calls `read_url` directly via Jina Reader. The page content is fetched (max 8 000 characters) and analysed with its own model. No API key required, no extra LLM call.
 
 ---
 
 ## Storm front *(live monitor — no cron, no LLM, no token cost)*
 
-DRADIS keeps a persistent MQTT connection to Blitzortung. Every 60 seconds the last 10 minutes of strikes are binned into concentric rings × 12 sectors, and each sector's leading edge — its *front* — drives the alerts. No API polling, no cron, no LLM.
+JARVIS keeps a persistent MQTT connection to Blitzortung. Every 60 seconds the last 10 minutes of strikes are binned into concentric rings × 12 sectors, and each sector's leading edge — its *front* — drives the alerts. No API polling, no cron, no LLM.
 
 A ring is announced **at most once per storm**, so one storm produces at most 4 messages plus an all-clear — never a stream. Each message says whether the storm is on a collision course or will pass by (CBDR), and carries a polar radar. See [Live-Monitors](Live-Monitors) for the full algorithm.
 
@@ -112,7 +112,7 @@ Configure in **Web UI → Settings → 🚗 Car Mode**, where a test button send
 
 ## Daily thunderstorm risk digest *(scheduled monitor)*
 
-Every morning DRADIS fetches atmospheric instability data for the next 2 days and sends a convective risk summary divided by time band — with no LLM call, no token cost, and deterministic output.
+Every morning JARVIS fetches atmospheric instability data for the next 2 days and sends a convective risk summary divided by time band — with no LLM call, no token cost, and deterministic output.
 
 | Field | Value |
 |-------|-------|
@@ -166,7 +166,7 @@ Bollettino non ancora emesso.
 
 ## Daily appointments digest *(scheduled task)*
 
-Every morning DRADIS sends a Telegram message with your Google Calendar events for the day.
+Every morning JARVIS sends a Telegram message with your Google Calendar events for the day.
 
 | Field | Value |
 |-------|-------|
@@ -179,7 +179,7 @@ Every morning DRADIS sends a Telegram message with your Google Calendar events f
 
 ## Morning news briefing *(scheduled task)*
 
-Every weekday morning DRADIS searches the web for the latest tech news and delivers a digest.
+Every weekday morning JARVIS searches the web for the latest tech news and delivers a digest.
 
 | Field | Value |
 |-------|-------|
@@ -192,7 +192,7 @@ Every weekday morning DRADIS searches the web for the latest tech news and deliv
 
 ## Morning email digest *(scheduled task)*
 
-Every weekday morning DRADIS checks unread emails and sends a summary to Telegram.
+Every weekday morning JARVIS checks unread emails and sends a summary to Telegram.
 
 | Field | Value |
 |-------|-------|
@@ -205,7 +205,7 @@ Every weekday morning DRADIS checks unread emails and sends a summary to Telegra
 
 ## Email-to-calendar sync *(scheduled task)*
 
-Every 12 hours DRADIS scans recent emails for deadlines or appointments and creates the corresponding Google Calendar events.
+Every 12 hours JARVIS scans recent emails for deadlines or appointments and creates the corresponding Google Calendar events.
 
 | Field | Value |
 |-------|-------|
@@ -218,7 +218,7 @@ Every 12 hours DRADIS scans recent emails for deadlines or appointments and crea
 
 ## Aviation TAF briefing *(scheduled task)*
 
-Every morning DRADIS fetches the Terminal Aerodrome Forecast (TAF) for a configured airport, decodes the encoded meteorological notation, and sends a plain-language summary to Telegram.
+Every morning JARVIS fetches the Terminal Aerodrome Forecast (TAF) for a configured airport, decodes the encoded meteorological notation, and sends a plain-language summary to Telegram.
 
 | Field | Value |
 |-------|-------|
@@ -233,7 +233,7 @@ Every morning DRADIS fetches the Terminal Aerodrome Forecast (TAF) for a configu
 ## Task management *(Google Tasks)*
 
 > *"Add buy milk and call the doctor"*
-> → DRADIS creates two tasks in your Google Tasks list and confirms.
+> → JARVIS creates two tasks in your Google Tasks list and confirms.
 
 > *"What do I have to do?"* → Lists all open tasks with IDs.
 

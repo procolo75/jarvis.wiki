@@ -1,6 +1,6 @@
 # Tools
 
-DRADIS is **one agent** with a flat set of tools (v3.0 — no sub-agents, no coordinator, no framework). The model decides which tool to call; the runtime executes it and feeds the result back. Everything runs on the **main model** configured in **Settings → DRADIS** (with the single fallback model on API error).
+JARVIS is **one agent** with a flat set of tools (v3.0 — no sub-agents, no coordinator, no framework). The model decides which tool to call; the runtime executes it and feeds the result back. Everything runs on the **main model** configured in **Settings → JARVIS** (with the single fallback model on API error).
 
 Each capability below is enabled and authenticated independently from the **Web UI → Tools** section. A capability's *Additional instructions* are added to the system prompt **only when one of its tools is attached** to the run, and under a header naming that capability and its tools, so they apply **only while that tool is in use**. Without the attribution they read as standing rules — a weather instruction would shape how a web search is written. Per-capability model/provider settings no longer exist — the single agent always uses the main model.
 
@@ -45,7 +45,7 @@ Powered by [Open-Meteo](https://open-meteo.com) — free, no API key required.
 | `create_calendar_event` | Create an event (title, start/end ISO 8601, optional description; default 1 h). |
 | `delete_calendar_event` | Delete by ID (the agent calls `get_calendar_events` first). |
 
-Token at `/data/google_calendar_token.json`. DRADIS notifies via Telegram when it must be renewed.
+Token at `/data/google_calendar_token.json`. JARVIS notifies via Telegram when it must be renewed.
 
 **Settings:** Enabled · Additional instructions.
 
@@ -86,9 +86,9 @@ Token at `/data/google_tasks_token.json`.
 
 ---
 
-## DRADIS control
+## JARVIS control
 
-The Telegram menu as tools — available in the chat and through [[HA Assist|HA-Assist]] (switch *DRADIS commands* in **Settings → 🎙️ HA Assist**, where their token cost is shown):
+The Telegram menu as tools — available in the chat and through [[HA Assist|HA-Assist]] (switch *JARVIS commands* in **Settings → 🎙️ HA Assist**, where their token cost is shown):
 
 | Tool | What it does |
 |---|---|
@@ -117,7 +117,7 @@ read_url(url="https://www.pretemp.it/", links="previsione")
   - Previsione Pericolosità 1 08 settembre 2026 … — https://www.pretemp.it/previsioni/3519
 ```
 
-507 characters. Appending every link to every page read instead would have cost 1 800 tokens on *each* `read_url` anywhere in DRADIS, and taken a two-hop task from ~5 500 tokens in the minute to ~11 900 — past Groq's ceiling. The list is deduplicated by address keeping the longest label (that page lists the same forecast three times and only one label says *Ultima previsione*), capped at 30 entries and 120 characters of label, and a filter matching nothing says so instead of returning nothing. An empty string returns every link.
+507 characters. Appending every link to every page read instead would have cost 1 800 tokens on *each* `read_url` anywhere in JARVIS, and taken a two-hop task from ~5 500 tokens in the minute to ~11 900 — past Groq's ceiling. The list is deduplicated by address keeping the longest label (that page lists the same forecast three times and only one label says *Ultima previsione*), capped at 30 entries and 120 characters of label, and a filter matching nothing says so instead of returning nothing. An empty string returns every link.
 
 A call without `links` is unchanged in every respect.
 

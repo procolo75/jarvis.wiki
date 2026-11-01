@@ -1,4 +1,4 @@
-## DRADIS Agentic AI for Home Assistant
+## JARVIS for Home Assistant
 
 - [[Home]]
 - [[Installation]]

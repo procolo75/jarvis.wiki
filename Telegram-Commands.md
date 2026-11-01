@@ -14,7 +14,7 @@ All commands are available only to the user ID configured in `telegram_allowed_c
 | `/stations` | What the **ground stations** around you are measuring right now — temperature, humidity, pressure, wind, peak gust, river level, and every rain gauge in range. `/stations <place>` for somewhere else. No LLM, no tokens. See [below](#stations) |
 | `/manage` | Toggle enable/disable for any task, monitor, live monitor, or HA monitor. Shows all components grouped by type with ✅/⏸ badges; tap a row to toggle it |
 | `/car` | Toggle 🚗 Car Mode — messages rewritten as plain spoken prose for CarPlay. `/car on` / `/car off` set it explicitly. See [below](#car) |
-| `/gcalauth` | Start the Google Calendar OAuth2 flow. Sends an authorization link; browser redirects back to DRADIS automatically after you grant access |
+| `/gcalauth` | Start the Google Calendar OAuth2 flow. Sends an authorization link; browser redirects back to JARVIS automatically after you grant access |
 | `/gmailauth` | Start the Gmail OAuth2 flow (same flow as Calendar) |
 | `/gtasksauth` | Start the Google Tasks OAuth2 flow (same flow as Calendar) |
 | `/backupauth` | Start the Google Drive Backup OAuth2 flow. Grants `drive.file` scope only. After authorization, create a monitor of type ☁️ Google Drive Backup in the Web UI |
@@ -46,7 +46,7 @@ They answer with **one message**: the picture the monitor would attach to a real
 
 The first two lines are the monitor and, when something is wrong with it, its data source — reported **separately**. A storm monitor whose lightning feed has not connected is *active and blind*, which is a different instruction to you than *switched off*, so the two never share a badge.
 
-Times are shown in the timezone configured in DRADIS settings, not the add-on container's clock.
+Times are shown in the timezone configured in JARVIS settings, not the add-on container's clock.
 
 ### They change nothing, and that is the point
 
@@ -151,7 +151,7 @@ Unlike `/rain`, **nothing is dropped**: you asked for the readout, and the reado
 
 Turns 🚗 **Car Mode** on and off. No argument toggles; `/car on` and `/car off` are explicit, so a dictated command cannot flip it back by accident.
 
-DRADIS alerts are built to be looked at — an icon on every line, bold text, abbreviated units, and a radar chart attached to weather alerts. Read aloud by CarPlay, that becomes emoji announced by name, `45°` and `2/4` spelled as symbols, URLs read character by character, and photo messages frequently not read at all.
+JARVIS alerts are built to be looked at — an icon on every line, bold text, abbreviated units, and a radar chart attached to weather alerts. Read aloud by CarPlay, that becomes emoji announced by name, `45°` and `2/4` spelled as symbols, URLs read character by character, and photo messages frequently not read at all.
 
 In Car Mode every alert, scheduled report and chat answer is rewritten as plain spoken prose:
 
@@ -183,9 +183,9 @@ The conversion is deterministic: no model call, no added latency, no tokens. `/i
 
 These commands start the Google OAuth2 authorization flow:
 
-1. Send the command — DRADIS replies with an authorization link.
+1. Send the command — JARVIS replies with an authorization link.
 2. Open the link in your browser and sign in with your Google account.
-3. Grant access — your browser redirects back to DRADIS automatically ✅.
+3. Grant access — your browser redirects back to JARVIS automatically ✅.
 
 **If the automatic redirect doesn't work** (HA on a different device than the browser):
 
@@ -197,7 +197,7 @@ The OAuth token is saved to `/data/` and auto-refreshed. Each service requires i
 ## /info Output Example
 
 ```
-DRADIS
+JARVIS
 Provider: openrouter
 Model: meta-llama/llama-3.1-70b-instruct:free
 History: on (2 exchanges)

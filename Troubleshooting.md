@@ -1,10 +1,10 @@
 # Troubleshooting
 
-## DRADIS doesn't respond to Telegram messages
+## JARVIS doesn't respond to Telegram messages
 
 1. Check that `telegram_bot_token` and `telegram_allowed_chat_id` are set correctly in the Configuration tab.
 2. Confirm the Telegram user ID is the one configured (send a message to [@userinfobot](https://t.me/userinfobot) to check).
-3. Check the add-on log (HA → Add-ons → DRADIS → Log) for startup errors.
+3. Check the add-on log (HA → Add-ons → JARVIS → Log) for startup errors.
 4. Confirm the add-on is running (green "Running" indicator in HA).
 
 ---
@@ -13,7 +13,7 @@
 
 1. Verify the LLM provider API key is correct and has credits.
 2. Try the **⚡ speed test** in the Web UI to check which models respond correctly.
-3. Configure a **Fallback Provider / Fallback Model** — DRADIS will retry automatically on failure.
+3. Configure a **Fallback Provider / Fallback Model** — JARVIS will retry automatically on failure.
 4. Check the add-on log for the error message from the provider.
 
 ---
@@ -27,19 +27,19 @@ The 8K figure on the Groq free tier is **tokens per minute**, not the size of on
 What to check in the logs — each round now prints its own line:
 
 ```
-[DRADIS] round=0 prompt=980 completion=48 cumulative=1028 tpm_used=1028
-[DRADIS] round=1 prompt=3540 completion=402 cumulative=4970 tpm_used=4970
+[JARVIS] round=0 prompt=980 completion=48 cumulative=1028 tpm_used=1028
+[JARVIS] round=1 prompt=3540 completion=402 cumulative=4970 tpm_used=4970
 ```
 
-- **A third and fourth round appearing on the failing runs but not the good ones** — the model is calling tools it does not need. Lower **Settings → DRADIS → Max tool rounds**, and check **Sampling temperature** is low: at the provider default the same prompt costs a different number of rounds every time.
+- **A third and fourth round appearing on the failing runs but not the good ones** — the model is calling tools it does not need. Lower **Settings → JARVIS → Max tool rounds**, and check **Sampling temperature** is low: at the provider default the same prompt costs a different number of rounds every time.
 - **`read_url` in `tools_used` twice** — the fetch failed and the model retried. You should also see a `⚠️` notice naming the HTTP status; if Jina is rate-limiting you often, that is the thing to fix.
 - **A single round already near the ceiling** — the page is large. Lower **Max completion tokens**, or point the task's model at a provider with a roomier budget.
 - **`pacing groq: waiting …`** — the runtime is holding a request back so it fits the minute. Expected on heavy tasks; latency, not an error.
-- **"primary and fallback both failed"** right after a rate limit — the fallback shares the API key's budget. DRADIS now waits out the provider's retry hint before trying it, but a fallback on a *different* provider avoids the problem entirely.
+- **"primary and fallback both failed"** right after a rate limit — the fallback shares the API key's budget. JARVIS now waits out the provider's retry hint before trying it, but a fallback on a *different* provider avoids the problem entirely.
 
 ## Cron jobs (tasks / monitors) fire at the wrong time
 
-- Check the **Timezone** setting in **Settings → DRADIS**. All cron expressions are interpreted in the configured timezone.
+- Check the **Timezone** setting in **Settings → JARVIS**. All cron expressions are interpreted in the configured timezone.
 - Use the live cron validator in the task/monitor form — it shows the next fire time in the configured timezone.
 - APScheduler weekday convention: **0 = Monday … 6 = Sunday** (not Unix convention where 0 = Sunday).
 
@@ -70,7 +70,7 @@ The same `📡 Radar delle 21:35` in both copies tells you only that no new imag
 In the log a retry looked like this:
 
 ```
-[DRADIS] send_photo(bot_id='default') TimedOut after 60.1s: Timed out
+[JARVIS] send_photo(bot_id='default') TimedOut after 60.1s: Timed out
 [RainFront] 'Casa' alert NOT delivered — state held, retry next poll
 ```
 
@@ -146,7 +146,7 @@ The monitor is alive and has stopped speaking on purpose, because it does not tr
 
 ## A reply looks right but the data behind it is missing
 
-A tool that fails no longer does so silently. **Settings → DRADIS → Report tool failures** (on by default) sends a `⚠️` message ahead of the reply naming what broke:
+A tool that fails no longer does so silently. **Settings → JARVIS → Report tool failures** (on by default) sends a `⚠️` message ahead of the reply naming what broke:
 
 ```
 ⚠️ Task Rassegna stampa: tool failure — the answer below may be incomplete.
@@ -185,17 +185,17 @@ If you get an answer with no such warning, the tools did run. If you switched th
 
 ## HA Monitor triggers spuriously on startup
 
-This is the "retained message" behaviour: on MQTT connect the broker replays the last known state. DRADIS v2.15.8+ handles this correctly — it silently records the first retained state and only alerts on subsequent changes. If you're still seeing false alerts, check if there's an older version running.
+This is the "retained message" behaviour: on MQTT connect the broker replays the last known state. JARVIS v2.15.8+ handles this correctly — it silently records the first retained state and only alerts on subsequent changes. If you're still seeing false alerts, check if there's an older version running.
 
 ---
 
 ## HA Assist
 
-**DRADIS does not appear in *Add integration*.** Restart Home Assistant after the add-on has copied the integration (Telegram tells you when). Check that the add-on was **updated**, not rebuilt: the config-folder permission arrives with the update. The log says `[DRADIS] Assist: HA integration installed`.
+**JARVIS does not appear in *Add integration*.** Restart Home Assistant after the add-on has copied the integration (Telegram tells you when). Check that the add-on was **updated**, not rebuilt: the config-folder permission arrives with the update. The log says `[JARVIS] Assist: HA integration installed`.
 
-**"DRADIS non risponde" / cannot connect when adding it.** Use the URL and token from **Settings → 🎙️ HA Assist → Show URL and token** (`http://local-dradis:8099` for a local add-on). The panel's *Status* shows the last request DRADIS received.
+**"JARVIS non risponde" / cannot connect when adding it.** Use the URL and token from **Settings → 🎙️ HA Assist → Show URL and token** (`http://local-jarvis:8099` for a local add-on). The panel's *Status* shows the last request JARVIS received.
 
-**The speaker test says nothing.** The test uses the speaker selected in the panel: pick one (🔄 reloads from HA). A `media_player.*` also needs a **TTS engine**. The log line `[DRADIS] Speaker: …` gives HA's answer; a `401/403` on `supervisor/core/api` means the add-on was rebuilt instead of updated.
+**The speaker test says nothing.** The test uses the speaker selected in the panel: pick one (🔄 reloads from HA). A `media_player.*` also needs a **TTS engine**. The log line `[JARVIS] Speaker: …` gives HA's answer; a `401/403` on `supervisor/core/api` means the add-on was rebuilt instead of updated.
 
 **A radar or stations question went to the model.** Direct commands need their words (*rain, storm, radar…, sta per piovere, misure/stazioni/sensori*); "com'è la situazione dei temporali?" has none, so the model answers (with `radar_now`). The Telegram copy's footer tells which: `🔧 radar_now (direct)` vs a token count.
 
@@ -211,11 +211,11 @@ This is the "retained message" behaviour: on MQTT connect the broker replays the
 
 ## Logs
 
-View the add-on log in **Home Assistant → Settings → Add-ons → DRADIS → Log**. Key log patterns:
+View the add-on log in **Home Assistant → Settings → Add-ons → JARVIS → Log**. Key log patterns:
 
 | Log prefix | Meaning |
 |------------|---------|
-| `[DRADIS]` | General agent activity |
+| `[JARVIS]` | General agent activity |
 | `[StormFront]` | Storm front ring, front distance and event state, one line per poll |
 | `[Monitor]` | Scheduled monitor execution |
 | `WARNING` | Non-fatal issue (MQTT disconnect, etc.) |

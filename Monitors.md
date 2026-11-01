@@ -9,7 +9,7 @@ Each monitor supports two alert modes:
 | Mode | Description |
 |------|-------------|
 | **Direct Telegram** (default) | Sends the report immediately without an LLM call. Zero token cost. |
-| **LLM (Call DRADIS)** | Passes the generated report to the full DRADIS agent together with custom instructions. The agent can send Telegram messages, emails, create tasks, etc. Consumes tokens. |
+| **LLM (Call JARVIS)** | Passes the generated report to the full JARVIS agent together with custom instructions. The agent can send Telegram messages, emails, create tasks, etc. Consumes tokens. |
 
 ## Creating a Monitor
 
@@ -301,14 +301,14 @@ The bulletin repeats the same phenomena and scenario text on every zone in alert
 
 ## ☁️ Google Drive Backup Monitor
 
-Uploads all sensitive DRADIS configuration files to a "DRADIS Backup" folder on Google Drive on a cron schedule. Uses `drive.file` OAuth scope — DRADIS can only access files it created; no full Drive access is required.
+Uploads all sensitive JARVIS configuration files to a "JARVIS Backup" folder on Google Drive on a cron schedule. Uses `drive.file` OAuth scope — JARVIS can only access files it created; no full Drive access is required.
 
 **Files backed up:**
 
 | File | Content |
 |------|---------|
 | `options.json` | Add-on configuration (all API keys and tokens) |
-| `dradis_settings.json` | Runtime settings from the Web UI |
+| `jarvis_settings.json` | Runtime settings from the Web UI |
 | `google_calendar_token.json` | Google Calendar OAuth2 token |
 | `google_gmail_token.json` | Gmail OAuth2 token |
 | `google_tasks_token.json` | Google Tasks OAuth2 token |
@@ -325,7 +325,7 @@ Uploads all sensitive DRADIS configuration files to a "DRADIS Backup" folder on 
 2. Create a monitor of type ☁️ Google Drive Backup with your preferred cron schedule.
 3. No location field is required.
 
-**Restore procedure:** download the files from the "DRADIS Backup" folder on Google Drive and place them in `/data/` inside the HA add-on container.
+**Restore procedure:** download the files from the "JARVIS Backup" folder on Google Drive and place them in `/data/` inside the HA add-on container.
 
 **Example configuration:**
 
